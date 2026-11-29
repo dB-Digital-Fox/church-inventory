@@ -22,6 +22,12 @@ from datetime import date, datetime, timedelta
 from .assets import ACQUISITIONS
 
 MAX_ROWS = 5000
+# Hard limits while reading, so a small file that unpacks into millions of cells (an .xlsx is a
+# zip file) can't eat the memory of a Raspberry Pi.
+MAX_READ_ROWS = MAX_ROWS + 100
+MAX_COLUMNS = 60
+MAX_CELL = 5000
+MAX_FILE_BYTES = 10 * 1024 * 1024
 
 # canonical field -> header spellings (compared after normalising: lower case, no diacritics,
 # punctuation turned into spaces). The first spelling is the one used in templates and docs.
@@ -145,20 +151,52 @@ def read_text(data):
         raise ImportError_("empty")
     delim = _delimiter(text)
     if delim is None:
-        return [[line] for line in text.splitlines()]
-    return [row for row in csv.reader(io.StringIO(text), delimiter=delim)]
+        lines = text.splitlines()
+        if len(lines) > MAX_READ_ROWS:
+            raise ImportError_("too_many")
+        return [[line[:MAX_CELL]] for line in lines]
+    rows = []
+    reader = csv.reader(io.StringIO(text), delimiter=delim)
+    try:
+        for row in reader:
+            if len(rows) >= MAX_READ_ROWS:
+                raise ImportError_("too_many")
+            rows.append([c[:MAX_CELL] for c in row[:MAX_COLUMNS]])
+    except csv.Error as exc:  # e.g. a field over the csv module's size limit
+        raise ImportError_("type") from exc
+    return rows
+
+
+MAX_XLSX_UNPACKED = 200 * 1024 * 1024
+
+
+def _check_zip(data):
+    """Refuse an .xlsx whose parts unpack to far more than any real inventory (a "zip bomb")."""
+    import zipfile
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            infos = z.infolist()
+    except (zipfile.BadZipFile, ValueError) as exc:
+        raise ImportError_("xlsx") from exc
+    if len(infos) > 1000 or sum(i.file_size for i in infos) > MAX_XLSX_UNPACKED:
+        raise ImportError_("xlsx")
 
 
 def read_xlsx(data):
     from openpyxl import load_workbook
+    _check_zip(data)
     try:
         wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     except Exception as exc:  # noqa: BLE001 - openpyxl raises many kinds of errors
         raise ImportError_("xlsx") from exc
     try:
         best = None
-        for ws in wb.worksheets:
-            rows = [list(r) for r in ws.iter_rows(values_only=True)]
+        for ws in wb.worksheets[:10]:
+            rows = []
+            for r in ws.iter_rows(values_only=True, max_col=MAX_COLUMNS):
+                if len(rows) >= MAX_READ_ROWS:
+                    raise ImportError_("too_many")
+                rows.append([c[:MAX_CELL] if isinstance(c, str) else c for c in r])
             if best is None:
                 best = rows
             if find_header(rows) is not None:
@@ -169,6 +207,8 @@ def read_xlsx(data):
 
 
 def read_file(filename, data):
+    if len(data) > MAX_FILE_BYTES:
+        raise ImportError_("too_big")
     ext = (filename or "").rsplit(".", 1)[-1].lower() if "." in (filename or "") else ""
     if ext in ("xlsx", "xlsm"):
         return read_xlsx(data)
@@ -186,7 +226,10 @@ def _cell_text(value):
         return ""
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
-    return str(value).strip()
+    text = str(value).strip()
+    if len(text) > 1 and text[0] == "'" and text[1] in "=+-@":
+        text = text[1:]  # our own CSV export protects such text with an apostrophe
+    return text
 
 
 def find_header(rows):

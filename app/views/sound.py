@@ -53,11 +53,33 @@ def active_request(db, event_id):
 
 
 def is_event_technician(db, event_id, user_id):
-    """True when this person accepted to do the sound for this event."""
+    """True when this person, still a sound technician, accepted to do the sound for this event."""
     if not event_id or not user_id:
         return False
-    return db.execute("SELECT 1 FROM tech_requests WHERE event_id = ? AND technician_id = ?"
-                      " AND status = 'accepted'", (event_id, user_id)).fetchone() is not None
+    return db.execute("SELECT 1 FROM tech_requests q JOIN users u ON u.id = q.technician_id"
+                      " JOIN events e ON e.id = q.event_id"
+                      " WHERE q.event_id = ? AND q.technician_id = ? AND q.status = 'accepted'"
+                      " AND u.role = 'technician' AND u.active = 1 AND e.archived = 0",
+                      (event_id, user_id)).fetchone() is not None
+
+
+def booking_window(event_date):
+    """Equipment for an event may be booked from the day before it to the day after it.
+
+    Bookings a technician makes for their event are approved without a manager, so this keeps
+    that shortcut to the event itself (not a whole month "for the event").
+    """
+    day = datetime.strptime(event_date, "%Y-%m-%d")
+    return ((day - timedelta(days=1)).strftime("%Y-%m-%dT00:00"),
+            (day + timedelta(days=2)).strftime("%Y-%m-%dT00:00"))
+
+
+def within_event_window(db, event_id, start, end):
+    event = db.execute("SELECT event_date FROM events WHERE id = ?", (event_id or 0,)).fetchone()
+    if event is None or not start or not end:
+        return False
+    earliest, latest = booking_window(event["event_date"])
+    return earliest <= start and end <= latest
 
 
 def can_cancel(row):
@@ -69,7 +91,9 @@ def can_book(row):
     """The technician who accepted, or a manager helping out, can book the equipment."""
     if row["status"] != "accepted" or row["event_archived"] or g.user is None:
         return False
-    return row["technician_id"] == g.user["id"] or can("reservation.manage")
+    if can("reservation.manage"):
+        return True
+    return row["technician_id"] == g.user["id"] and can("sound.respond")
 
 
 def for_user(db, user, upcoming_only=False):
@@ -147,7 +171,7 @@ def create(event_id):
     if active_request(db, event_id):
         flash(_("There is already an open sound request for this event."), "error")
         return redirect(back)
-    needs = request.form.get("needs", "").strip()
+    needs = request.form.get("needs", "").strip()[:2000]
     now = audit.utcnow()
     with transaction(db):
         cur = db.execute(
@@ -203,7 +227,7 @@ def respond(rid):
         flash(_("This action is not possible in the current state."), "error")
         return redirect(back)
     status = allowed[action][1]
-    note = request.form.get("note", "").strip()
+    note = request.form.get("note", "").strip()[:2000]
     with transaction(db):
         db.execute("UPDATE tech_requests SET status = ?, response_note = ?, responded_at = ?,"
                    " updated_at = ?, updated_by = ? WHERE id = ?",
@@ -307,6 +331,12 @@ def equipment(rid):
             flash(_("Enter a valid start and end.") + " " + _("The end must be after the start."),
                   "error")
             return redirect(url_for("sound.equipment", rid=rid, category=category))
+        earliest, latest = booking_window(row["event_date"])
+        if start < earliest or end > latest:
+            flash(_("Equipment for this event can be booked from {start} to {end}. For other times "
+                    "use a normal reservation.", start=fmt_local(earliest), end=fmt_local(latest)),
+                  "error")
+            return redirect(url_for("sound.equipment", rid=rid, category=category))
         wanted = []
         by_id = {i["id"]: i for i in bookable_items(db)}
         for key, value in request.form.items():
@@ -380,7 +410,7 @@ def done(rid):
     if not can_book(row):
         abort(403)
     bookings = event_bookings(db, row["event_id"])
-    note = request.form.get("note", "").strip()
+    note = request.form.get("note", "").strip()[:2000]
     with transaction(db):
         db.execute("UPDATE tech_requests SET booking_done = 1, updated_at = ?, updated_by = ?"
                    " WHERE id = ?", (audit.utcnow(), g.user["id"], rid))

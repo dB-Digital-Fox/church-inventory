@@ -9,6 +9,35 @@ from zoneinfo import ZoneInfo
 from flask import current_app
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_safe(value):
+    """Stop spreadsheet apps from running text as a formula (CSV injection).
+
+    An item called "=HYPERLINK(...)" would otherwise become a live formula when the export is
+    opened in Excel or LibreOffice. Such text gets a leading apostrophe, which the importer strips
+    again, so export → edit → import still round-trips.
+    """
+    if isinstance(value, str) and value.startswith(FORMULA_START):
+        return "'" + value
+    return value
+
+
+class SafeCsvWriter:
+    def __init__(self, out, **kwargs):
+        import csv
+        self._w = csv.writer(out, **kwargs)
+
+    def writerow(self, row):
+        return self._w.writerow([csv_safe(v) for v in row])
+
+    def writerows(self, rows):
+        for row in rows:
+            self.writerow(row)
+
+
+MAX_IMAGE_PIXELS = 60_000_000  # 60 megapixels; phone photos are well below this
 ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP", "GIF", "BMP", "TIFF", "MPO"}
 
 
@@ -99,11 +128,15 @@ def save_image(file_storage):
     try:
         with Image.open(io.BytesIO(data)) as probe:
             fmt = probe.format
+            width, height = probe.size
             probe.verify()
-    except (UnidentifiedImageError, OSError, SyntaxError) as exc:
+    except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError) as exc:
         raise ValueError("not an image") from exc
     if fmt not in ALLOWED_IMAGE_FORMATS:
         raise ValueError("unsupported image format")
+    # A tiny file can declare a gigantic picture; decoding it would exhaust the memory.
+    if width * height > MAX_IMAGE_PIXELS:
+        raise ValueError("image too large")
 
     with Image.open(io.BytesIO(data)) as img:
         img = ImageOps.exif_transpose(img)

@@ -1,4 +1,3 @@
-import csv
 import io
 
 import qrcode
@@ -10,7 +9,7 @@ from ..auth import can, login_required, require
 from ..db import get_db, transaction
 from ..i18n import _
 from ..assets import ACQUISITIONS, book_value, parse_money, total_value
-from ..utils import parse_date, photos_for, store_photos, to_int
+from ..utils import SafeCsvWriter, parse_date, photos_for, store_photos, to_int
 from .reservations import BASE_SQL as RES_SQL, CONDITIONS, annotate_clashes
 
 bp = Blueprint("items", __name__, url_prefix="/items")
@@ -122,7 +121,7 @@ def index():
 def export_csv():
     db = get_db()
     out = io.StringIO()
-    w = csv.writer(out)
+    w = SafeCsvWriter(out)
     w.writerow(["id"] + list(FIELDS) + ["archived", "created_at", "updated_at"])
     for r in query_items(db, request.args):
         w.writerow([r["id"]] + [r[f] for f in FIELDS] + [r["archived"], r["created_at"], r["updated_at"]])

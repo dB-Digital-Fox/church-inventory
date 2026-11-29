@@ -52,7 +52,7 @@ def _valid_time(value):
 def sync():
     if g.user is None:
         return jsonify({"ok": False, "error": "login"}), 401
-    if g.user["role"] == "auditor":
+    if g.user["role"] == "auditor" or g.user["must_change_password"]:
         return jsonify({"ok": False, "error": "forbidden"}), 403
     payload = request.get_json(silent=True) or {}
     entries = payload.get("entries") or []
