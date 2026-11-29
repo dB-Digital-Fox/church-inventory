@@ -1,5 +1,4 @@
 """Import inventory from CSV, Excel and text files, with a preview before anything is saved."""
-import csv
 import io
 import json
 import os
@@ -13,7 +12,7 @@ from .. import audit, importer, xlsx
 from ..auth import require
 from ..db import get_db, transaction
 from ..i18n import _
-from ..utils import parse_date
+from ..utils import SafeCsvWriter, parse_date
 
 bp = Blueprint("imports", __name__, url_prefix="/items/import")
 
@@ -26,6 +25,7 @@ FILE_ERRORS = {
     "type": "Upload a .csv, .xlsx or .txt file.",
     "header": "No header row was found. The first row should name the columns, e.g. name; quantity; category.",
     "too_many": "The file has more than 5000 rows. Split it into smaller files.",
+    "too_big": "The file is larger than 10 MB. Split it into smaller files.",
 }
 
 
@@ -100,7 +100,7 @@ def upload():
         if common["purchase_date"] and not parse_date(common["purchase_date"]):
             common["purchase_date"] = ""
         try:
-            rows = importer.read_file(fs.filename, fs.read())
+            rows = importer.read_file(fs.filename, fs.read(importer.MAX_FILE_BYTES + 1))
             mapping, records, notes = importer.to_records(rows)
         except importer.ImportError_ as exc:
             flash(_(FILE_ERRORS.get(str(exc), FILE_ERRORS["type"])), "error")
@@ -196,7 +196,7 @@ EXAMPLE_ROWS = [
 @require("items.import")
 def template_csv():
     out = io.StringIO()
-    w = csv.writer(out, delimiter=";")
+    w = SafeCsvWriter(out, delimiter=";")
     w.writerow(importer.TEMPLATE_COLUMNS)
     w.writerows(EXAMPLE_ROWS)
     return Response("﻿" + out.getvalue(), mimetype="text/csv",

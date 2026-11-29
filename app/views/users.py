@@ -7,6 +7,7 @@ from .. import audit
 from ..auth import ROLES, login_required, require
 from ..db import get_db, transaction
 from ..i18n import LANGUAGES, _
+from ..notify import valid_email
 from .events import EVENT_SQL
 from .reservations import BASE_SQL as RES_SQL, annotate_clashes
 
@@ -71,6 +72,8 @@ def parse_form(form, existing=None):
     errors = []
     if not data["full_name"]:
         errors.append(_("Full name is required."))
+    if data["email"] and not valid_email(data["email"]):
+        errors.append(_("Enter a valid email address (one address only)."))
     if data["role"] not in ROLES:
         errors.append(_("Choose a role."))
     return data, errors

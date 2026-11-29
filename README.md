@@ -121,7 +121,7 @@ Pick one:
 - **[Tailscale](docs/tailscale.md)**: private network, only people you invite can reach the app at all. The most secure option, but everyone needs the Tailscale app.
 - **Local only**: do nothing. The app is reachable only inside the church network.
 
-When using HTTPS (both options above), set `SECURE_COOKIES=1` and `BASE_URL=https://…` in `.env`.
+When using HTTPS (both options above), set `SECURE_COOKIES=1` and `BASE_URL=https://…` in `.env`. Always set `BASE_URL`: links in emails, WhatsApp messages, QR labels and calendar feeds use it. See [docs/security.md](docs/security.md) for the security checklist.
 
 ---
 

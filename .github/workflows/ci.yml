@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   test:
@@ -24,6 +23,9 @@ jobs:
     # Builds for Raspberry Pi (arm64) and normal PCs (amd64). Pushes to GHCR only from main.
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write  # only this job pushes the image, and only from main
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-qemu-action@v3

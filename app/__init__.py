@@ -88,7 +88,9 @@ def create_app(overrides=None):
 
     if app.config["TRUST_PROXY"]:
         n = app.config["TRUST_PROXY"]
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=n, x_proto=n, x_host=n)
+        # X-Forwarded-Host is not trusted: links in emails, QR codes and calendar feeds must not
+        # follow a host name someone sends in a header. Set BASE_URL to fix the public address.
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=n, x_proto=n, x_host=0)
 
     app.teardown_appcontext(close_db)
 
@@ -105,7 +107,17 @@ def create_app(overrides=None):
         resp.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-            "script-src 'self'; frame-ancestors 'none'; form-action 'self'")
+            "script-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self';"
+            " object-src 'none'")
+        # The phone app scans QR labels with the camera; nothing else needs device features.
+        resp.headers.setdefault("Permissions-Policy",
+                                "camera=(self), microphone=(), geolocation=(), payment=()")
+        if app.config["SESSION_COOKIE_SECURE"]:
+            resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+        if g.get("user") is not None and "Cache-Control" not in resp.headers:
+            # Pages with personal data must not be kept by shared caches or the back button
+            # after logout.
+            resp.headers["Cache-Control"] = "private, no-store"
         return resp
 
     from .views.rosters import role_name

@@ -8,6 +8,7 @@ from .. import audit
 from ..auth import can, login_required, login_user, throttle
 from ..db import get_db, transaction
 from ..i18n import LANGUAGES, _
+from ..notify import valid_email
 from ..utils import now_local, now_local_str
 from .reservations import annotate_clashes
 
@@ -25,9 +26,20 @@ def password_problem(pw, pw2):
 
 
 def _safe_next(target):
-    if target and target.startswith("/") and not target.startswith("//"):
+    """Only allow redirects to a path on this site.
+
+    Browsers treat "/\\evil.example" like "//evil.example", and strip tabs/newlines, so those are
+    refused too.
+    """
+    if (target and target.startswith("/") and not target.startswith("//")
+            and "\\" not in target and not any(ord(ch) < 32 or ord(ch) == 127 for ch in target)):
         return target
     return url_for("main.dashboard")
+
+
+# Checked when the username doesn't exist, so a failed login takes the same time either way and
+# doesn't reveal which usernames exist.
+_DUMMY_HASH = generate_password_hash(secrets.token_hex(16))
 
 
 def user_count(db):
@@ -46,6 +58,8 @@ def setup():
         problem = password_problem(f.get("password", ""), f.get("password2", ""))
         if not username or not full_name:
             problem = _("Please fill in all required fields.")
+        elif f.get("email", "").strip() and not valid_email(f.get("email", "").strip()):
+            problem = _("Enter a valid email address (one address only).")
         if problem:
             flash(problem, "error")
         else:
@@ -85,7 +99,8 @@ def login():
             flash(_("Too many failed attempts. Try again in 15 minutes."), "error")
             return render_template("login.html"), 429
         user = db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
-        if user and user["active"] and check_password_hash(user["password_hash"], password):
+        ok = check_password_hash(user["password_hash"] if user else _DUMMY_HASH, password)
+        if user and user["active"] and ok:
             throttle.reset(*keys)
             with transaction(db):
                 audit.record(db, "login", "user", user["id"], summary=username, changes={}, user=user)
@@ -187,6 +202,9 @@ def profile():
                 "notify_email": 1 if f.get("notify_email") else 0,
                 "notify_whatsapp": 1 if f.get("notify_whatsapp") else 0,
             }
+            if after["email"] and not valid_email(after["email"]):
+                flash(_("Enter a valid email address (one address only)."), "error")
+                return redirect(url_for("main.profile"))
             before = {k: user[k] for k in after}
             with transaction(db):
                 db.execute("UPDATE users SET full_name=:full_name, email=:email, phone=:phone,"
