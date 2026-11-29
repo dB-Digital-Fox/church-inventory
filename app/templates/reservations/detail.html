@@ -7,7 +7,7 @@
   <div class="actions">{% if can_edit %}<a class="button" href="{{ url_for('reservations.edit', rid=r.id) }}">{{ _('Edit') }}</a>{% endif %}</div>
 </div>
 {% if clash.clash %}
-<div class="flash error">⚠ {{ _('Clash: only {a} of {t} pieces are free at that time.', a=clash.available, t=clash.total) }}</div>
+<div class="flash error">{{ m.icon('alert') }} {{ _('Clash: only {a} of {t} pieces are free at that time.', a=clash.available, t=clash.total) }}</div>
 {% endif %}
 <div class="grid2">
 <section class="card">
@@ -39,13 +39,13 @@
   {% if manage and r.status == 'pending' %}
   <form method="post" action="{{ url_for('reservations.change_status', rid=r.id) }}" class="inlineform">
     {{ m.csrf() }}<input name="note" placeholder="{{ _('Note (optional)') }}">
-    <button name="action" value="approve" class="primary">✓ {{ _('Approve') }}</button>
-    <button name="action" value="reject" class="danger">✕ {{ _('Reject') }}</button>
+    <button name="action" value="approve" class="primary">{{ m.icon('check') }} {{ _('Approve') }}</button>
+    <button name="action" value="reject" class="danger">{{ m.icon('x') }} {{ _('Reject') }}</button>
   </form>
   {% endif %}
   {% if manage and r.status in ('approved', 'pending') %}
   <form method="post" action="{{ url_for('reservations.change_status', rid=r.id) }}" class="inlineform">
-    {{ m.csrf() }}<button name="action" value="checkout">📤 {{ _('Hand out (check out)') }}</button>
+    {{ m.csrf() }}<button name="action" value="checkout">{{ m.icon('arrow-out') }} {{ _('Hand out (check out)') }}</button>
   </form>
   {% endif %}
   {% if manage and r.status == 'checked_out' %}
@@ -54,7 +54,7 @@
     <label>{{ _('Condition on return') }} <select name="condition">{% for c in conditions %}<option value="{{ c }}">{{ _(c) }}</option>{% endfor %}</select></label>
     <input name="note" placeholder="{{ _('Note (optional)') }}">
     <label class="check"><input type="checkbox" name="update_item_condition" value="1" checked> {{ _('Update item condition') }}</label>
-    <button name="action" value="return" class="primary">📥 {{ _('Mark returned') }}</button>
+    <button name="action" value="return" class="primary">{{ m.icon('arrow-in') }} {{ _('Mark returned') }}</button>
   </form>
   {% endif %}
   {% if r.status in ('pending', 'approved') and (manage or r.user_id == g.user.id) %}

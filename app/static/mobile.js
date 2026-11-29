@@ -83,7 +83,7 @@
     f.condition.value = item.condition;
     f.location.value = item.location || "";
     f.note.value = "";
-    $("itemname").textContent = (item.kind === "space" ? "🏛 " : "📦 ") + item.name + "  #" + item.id;
+    $("itemname").textContent = item.name + "  #" + item.id;
     $("iteminfo").textContent = T.qty + ": " + item.quantity + " · " + T.location + ": " + (item.location || "—")
       + " · " + T.condition + ": " + conditionLabel(item.condition);
     $("itemlink").href = "/items/" + item.id;

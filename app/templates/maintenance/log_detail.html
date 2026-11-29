@@ -3,7 +3,7 @@
 {% block title %}{{ entry.task_title or _('Maintenance') }}{% endblock %}
 {% block content %}
 <div class="head">
-  <h1>🔧 {{ entry.task_title or _('Maintenance') }} — {{ entry.done_on|local }}</h1>
+  <h1>{{ m.icon('wrench') }} {{ entry.task_title or _('Maintenance') }} — {{ entry.done_on|local }}</h1>
   {% if can_edit %}<div class="actions"><a class="button" href="{{ url_for('maintenance.log_edit', log_id=entry.id) }}">{{ _('Edit') }}</a></div>{% endif %}
 </div>
 <section class="card">

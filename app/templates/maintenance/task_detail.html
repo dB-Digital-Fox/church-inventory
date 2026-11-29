@@ -3,9 +3,9 @@
 {% block title %}{{ task.title }}{% endblock %}
 {% block content %}
 <div class="head">
-  <h1>🔧 {{ task.title }}</h1>
+  <h1>{{ m.icon('wrench') }} {{ task.title }}</h1>
   <div class="actions">
-    {% if task.active and can('maintenance.log') %}<a class="button primary" href="{{ url_for('maintenance.log_new', task_id=task.id) }}">✓ {{ _('Record work done') }}</a>{% endif %}
+    {% if task.active and can('maintenance.log') %}<a class="button primary" href="{{ url_for('maintenance.log_new', task_id=task.id) }}">{{ m.icon('check') }} {{ _('Record work done') }}</a>{% endif %}
     {% if can('maintenance.manage') %}<a class="button" href="{{ url_for('maintenance.task_edit', task_id=task.id) }}">{{ _('Edit') }}</a>{% endif %}
   </div>
 </div>

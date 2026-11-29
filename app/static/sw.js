@@ -2,7 +2,8 @@
 // Other pages are always loaded from the server, so nothing private stays on the phone by accident.
 const CACHE = "church-inventory-__VERSION__";
 const STATIC = [
-  "/static/style.css?v=__VERSION__", "/static/app.js?v=__VERSION__", "/static/mobile.js?v=__VERSION__",
+  "/static/style.css?v=__VERSION__", "/static/theme.js?v=__VERSION__", "/static/app.js?v=__VERSION__",
+  "/static/icons.svg?v=__VERSION__", "/static/mobile.js?v=__VERSION__",
   "/static/vendor/jsQR.js?v=__VERSION__", "/static/icon.svg", "/static/icon-192.png", "/static/icon-512.png",
 ];
 const PAGES = ["/m/", "/m/items.json"];

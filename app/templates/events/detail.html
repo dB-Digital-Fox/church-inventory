@@ -25,7 +25,7 @@
   {{ m.meta(event) }}
 </section>
 <section class="card" id="roster">
-  <h2>🙋 {{ _('Roster') }}</h2>
+  <h2>{{ m.icon('hand') }} {{ _('Roster') }}</h2>
   {% if slots %}
   <div class="tablewrap"><table>
     <thead><tr><th>{{ _('Role') }}</th><th>{{ _('Person') }}</th><th></th>{% if can_roster %}<th></th>{% endif %}</tr></thead>
@@ -42,7 +42,7 @@
           {% for u in active_users %}<option value="{{ u.id }}" {{ 'selected' if u.id == s.user_id }}>{{ u.full_name }}</option>{% endfor %}
           </select><button>{{ _('Assign') }}</button>
         </form>
-        <form method="post" action="{{ url_for('rosters.remove', slot_id=s.id) }}" class="inline" data-confirm="{{ _('Remove this place from the roster?') }}">{{ m.csrf() }}<button class="linkbutton danger" title="{{ _('Remove') }}">✕</button></form>
+        <form method="post" action="{{ url_for('rosters.remove', slot_id=s.id) }}" class="inline" data-confirm="{{ _('Remove this place from the roster?') }}">{{ m.csrf() }}<button class="linkbutton danger" title="{{ _('Remove') }}">{{ m.icon('x') }}</button></form>
       </td>
       {% endif %}
     </tr>
@@ -66,7 +66,7 @@
   {% endif %}
 </section>
 <section class="card" id="sound">
-  <h2>🎚 {{ _('Sound technician') }}</h2>
+  <h2>{{ m.icon('sliders') }} {{ _('Sound technician') }}</h2>
   {% set q = sound_active %}
   {% if q %}
   <dl class="props">
@@ -79,12 +79,12 @@
   <form method="post" action="{{ url_for('sound.respond', rid=q.id) }}" class="inlineform">
     {{ m.csrf() }}
     <input name="note" maxlength="300" placeholder="{{ _('Note (optional)') }}">
-    <button name="action" value="accept" class="primary">✓ {{ _('Accept') }}</button>
-    <button name="action" value="decline" class="danger">✕ {{ _('Decline') }}</button>
+    <button name="action" value="accept" class="primary">{{ m.icon('check') }} {{ _('Accept') }}</button>
+    <button name="action" value="decline" class="danger">{{ m.icon('x') }} {{ _('Decline') }}</button>
   </form>
   {% endif %}
   <div class="actions">
-    {% if sound.can_book(q) %}<a class="button primary" href="{{ url_for('sound.equipment', rid=q.id) }}">🎚 {{ _('Book equipment') }}</a>{% endif %}
+    {% if sound.can_book(q) %}<a class="button primary" href="{{ url_for('sound.equipment', rid=q.id) }}">{{ m.icon('sliders') }} {{ _('Book equipment') }}</a>{% endif %}
     {% if q.status == 'accepted' and q.technician_id == g.user.id and not event.archived %}
     <details class="swap"><summary class="linkbutton">{{ _("I can't do it after all") }}</summary>
       <form method="post" action="{{ url_for('sound.respond', rid=q.id) }}" class="inlineform">{{ m.csrf() }}
@@ -120,7 +120,7 @@
 </section>
 <section class="card">
   <h2>{{ _('Photos') }}</h2>
-  {% if event.gallery != 'off' and photos %}<p><a href="{{ url_for('gallery.event', event_id=event.id) }}">🖼 {{ _('Open the gallery') }}</a> · {{ _('public, anyone with the link') if event.gallery == 'public' else _('members only') }}</p>{% endif %}
+  {% if event.gallery != 'off' and photos %}<p><a href="{{ url_for('gallery.event', event_id=event.id) }}">{{ m.icon('image') }} {{ _('Open the gallery') }}</a> · {{ _('public, anyone with the link') if event.gallery == 'public' else _('members only') }}</p>{% endif %}
   {{ m.photo_grid(photos, can_edit) }}
   {% if not photos %}<p class="muted">{{ _('No photos yet.') }}</p>{% endif %}
   {% if can_edit %}

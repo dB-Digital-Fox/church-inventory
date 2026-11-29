@@ -32,26 +32,26 @@
 
 {% if sound_requests %}
 <section class="card{{ ' attention' if sound_requests|selectattr('status', 'eq', 'pending')|selectattr('technician_id', 'eq', g.user.id)|list }}">
-  <h2>🎚 {{ _('Sound technician requests') }} ({{ sound_requests|length }})</h2>
+  <h2>{{ m.icon('sliders') }} {{ _('Sound technician requests') }} ({{ sound_requests|length }})</h2>
   {{ m.sound_table(sound_requests) }}
 </section>
 {% endif %}
 {% if my_duties %}
 <section class="card">
-  <h2>🙋 {{ _('My duties') }}</h2>
+  <h2>{{ m.icon('hand') }} {{ _('My duties') }}</h2>
   {{ m.duty_table(my_duties, request.path) }}
 </section>
 {% endif %}
 {% if roster_needed %}
 <section class="card attention">
-  <h2>🙋 {{ _('Help needed on the roster') }} ({{ roster_needed|length }})</h2>
+  <h2>{{ m.icon('hand') }} {{ _('Help needed on the roster') }} ({{ roster_needed|length }})</h2>
   {{ m.duty_table(roster_needed, request.path) }}
 </section>
 {% endif %}
 
 {% if maintenance_due %}
 <section class="card attention">
-  <h2>🔧 {{ _('Maintenance due in the next 14 days') }}</h2>
+  <h2>{{ m.icon('wrench') }} {{ _('Maintenance due in the next 14 days') }}</h2>
   {{ m.task_table(maintenance_due) }}
 </section>
 {% endif %}

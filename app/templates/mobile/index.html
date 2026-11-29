@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
 {% block title %}{{ _('Quick check') }}{% endblock %}
 {% block head %}
 <script src="{{ url_for('static', filename='vendor/jsQR.js') }}?v={{ asset_v }}" defer></script>
@@ -7,14 +8,14 @@
 {% block content %}
 <div id="quick" data-items="{{ url_for('mobile.items_json') }}" data-sync="{{ url_for('mobile.sync') }}" data-csrf="{{ csrf_token() }}" data-user="{{ g.user.id }}" data-readonly="{{ 1 if g.user.role == 'auditor' else 0 }}">
 <div class="head">
-  <h1>📱 {{ _('Quick check') }}</h1>
+  <h1>{{ m.icon('phone') }} {{ _('Quick check') }}</h1>
   <div class="actions"><span id="netstatus" class="status s-approved">{{ _('online') }}</span></div>
 </div>
 <p class="muted">{{ _('Scan the QR label on an item or room, note where it is and its condition, and save. This works without internet too: checks wait on the phone and are sent when you are back online.') }}</p>
 
 <section class="card">
   <div class="scanbar">
-    <button type="button" id="scan" class="primary big">📷 {{ _('Scan QR label') }}</button>
+    <button type="button" id="scan" class="primary big">{{ m.icon('camera') }} {{ _('Scan QR label') }}</button>
     <form id="manual" class="inlineform">
       <input name="id" inputmode="numeric" pattern="[0-9]*" placeholder="{{ _('or type the inventory number') }}" aria-label="{{ _('Inventory number') }}">
       <button>{{ _('Find') }}</button>
@@ -40,7 +41,7 @@
   </div>
   <label>{{ _('Note') }}<textarea name="note" rows="2" placeholder="{{ _('e.g. cable missing, found in the attic') }}"></textarea></label>
   <div class="actions">
-    <button class="primary big">✓ {{ _('Save check') }}</button>
+    <button class="primary big">{{ m.icon('check') }} {{ _('Save check') }}</button>
     <a class="button" id="itemlink" href="#">{{ _('Open item page') }}</a>
   </div>
 </form>
@@ -48,7 +49,7 @@
 <section class="card">
   <div class="head">
     <h2>{{ _('Waiting to be sent') }} (<span id="queuecount">0</span>)</h2>
-    <div class="actions"><button type="button" id="syncnow">⟳ {{ _('Send now') }}</button></div>
+    <div class="actions"><button type="button" id="syncnow">{{ m.icon('refresh') }} {{ _('Send now') }}</button></div>
   </div>
   <ul id="queue" class="plain"></ul>
   <p id="queueempty" class="muted">{{ _('Nothing waiting. Everything is sent.') }}</p>

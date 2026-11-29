@@ -11,6 +11,54 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  // Light / dark switch. Without a saved choice the page follows the phone or computer setting.
+  var root = document.documentElement;
+  var dark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var current = function () {
+    return root.getAttribute("data-theme") || (dark && dark.matches ? "dark" : "light");
+  };
+  var paintBar = function () {
+    var color = getComputedStyle(root).getPropertyValue("--chrome").trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { if (color) m.content = color; });
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+      b.setAttribute("aria-pressed", current() === "dark" ? "true" : "false");
+    });
+  };
+  document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var next = current() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) { /* not saved, still switched */ }
+      paintBar();
+    });
+  });
+  if (dark && dark.addEventListener) dark.addEventListener("change", paintBar);
+  paintBar();
+
+  // Phones show table rows as cards: give each cell its column name.
+  document.querySelectorAll(".tablewrap > table").forEach(function (table) {
+    var heads = table.querySelectorAll(":scope > thead > tr > th");
+    if (!heads.length) return;
+    var labels = Array.prototype.map.call(heads, function (th) { return th.textContent.trim(); });
+    var rows = table.querySelectorAll(":scope > tbody > tr");
+    for (var r = 0; r < rows.length; r++) if (rows[r].children.length !== labels.length) return;
+    var lead = labels.findIndex(function (l) { return l; });
+    rows.forEach(function (tr) {
+      Array.prototype.forEach.call(tr.children, function (td, i) {
+        if (i === lead) td.classList.add("lead");
+        else if (labels[i]) td.setAttribute("data-label", labels[i]);
+        else td.classList.add("bare");
+      });
+    });
+    table.classList.add("stack");
+  });
+
+  // Close the phone menu with Escape.
+  var navtoggle = document.getElementById("navtoggle");
+  if (navtoggle) document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && navtoggle.checked) navtoggle.checked = false;
+  });
+
   document.querySelectorAll("form[data-confirm]").forEach(function (form) {
     form.addEventListener("submit", function (e) {
       if (!window.confirm(form.dataset.confirm)) e.preventDefault();

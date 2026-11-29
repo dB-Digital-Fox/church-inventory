@@ -43,6 +43,7 @@ License: **GNU AGPL-3.0**. You can use, change and share it freely. If you run a
 | **Audit log**: who changed what and when, before → after, with integrity check<br>![Audit log](docs/screenshots/audit-log.png) | **People** and how many events each person did<br>![People](docs/screenshots/people.png) |
 | **Calendar link** for Google, Outlook and iPhone<br>![Calendar](docs/screenshots/calendar.png) | **Printable QR labels**<br>![QR labels](docs/screenshots/qr-labels.png) |
 | **Slovak interface**<br>![Slovak](docs/screenshots/inventory-sk.png) | **Phone, dark mode**<br><img src="docs/screenshots/mobile-dark.png" alt="Mobile" width="260"> |
+| **Dark mode** follows the phone or computer, or pick it with the moon/sun switch<br>![Dark mode](docs/screenshots/dashboard-dark.png) | **Phone menu** with the bottom bar and the scan button<br><img src="docs/screenshots/mobile-menu.png" alt="Phone menu" width="260"> |
 
 ---
 
