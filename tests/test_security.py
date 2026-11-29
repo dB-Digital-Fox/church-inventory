@@ -8,7 +8,7 @@ from app import importer, notify
 from app.utils import csv_safe
 
 from .conftest import ADMIN_PW, Client, login_as
-from .test_sound_import import add_event, add_item, db_of, sent, setup_sound, upload
+from .test_sound_import import add_event, add_item, db_of, setup_sound, upload
 
 
 # --- redirects and login -----------------------------------------------------------------------
