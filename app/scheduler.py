@@ -99,6 +99,10 @@ def send_daily_notifications(app):
                               for s in open_slots)
                     + (f"\n{base}/rosters/" if base else "")))
 
+            from .views.sound import daily_reminders
+            for person, build in daily_reminders(db, now.strftime("%Y-%m-%d")):
+                deliver(cfg, [person], build)
+
             auditors = db.execute(
                 "SELECT * FROM users WHERE role = 'auditor' AND active = 1").fetchall()
             if auditors:

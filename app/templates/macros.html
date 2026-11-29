@@ -162,3 +162,29 @@
   </tbody>
 </table></div>
 {% endmacro %}
+
+{% macro sound_status(q) -%}
+  <span class="status s-{{ q.status }}">{{ _(q.status) }}</span>
+  {%- if q.status == 'accepted' %} {% if q.booking_done %}<span class="status s-approved">🎚 {{ _('equipment booked') }}</span>{% else %}<span class="status s-pending">{{ _('equipment not booked yet') }}</span>{% endif %}{% endif %}
+{%- endmacro %}
+
+{% macro sound_table(reqs) %}
+<div class="tablewrap"><table>
+  <thead><tr><th>{{ _('Date') }}</th><th>{{ _('Event') }}</th><th>{{ _('Asked by') }}</th><th>{{ _('Sound technician') }}</th><th>{{ _('Status') }}</th><th></th></tr></thead>
+  <tbody>
+  {% for q in reqs %}
+  <tr class="{{ 'row-clash' if q.status == 'pending' and q.technician_id == g.user.id }}">
+    <td class="nowrap">{{ q.event_date|local }}{% if q.start_time %} {{ q.start_time }}{% endif %}</td>
+    <td><a href="{{ url_for('events.detail', event_id=q.event_id) }}#sound">{{ q.event_title }}</a></td>
+    <td>{{ q.requester_name }}</td>
+    <td>{{ q.technician_name }}</td>
+    <td>{{ sound_status(q) }}</td>
+    <td class="nowrap">
+      {% if q.status == 'pending' and q.technician_id == g.user.id %}<a class="button primary small" href="{{ url_for('events.detail', event_id=q.event_id) }}#sound">{{ _('Answer') }}</a>
+      {% elif q.status == 'accepted' and q.technician_id == g.user.id and not q.event_archived %}<a class="button small" href="{{ url_for('sound.equipment', rid=q.id) }}">🎚 {{ _('Book equipment') }}</a>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}

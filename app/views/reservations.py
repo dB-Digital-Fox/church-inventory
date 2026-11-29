@@ -175,7 +175,10 @@ def new():
                 flash(e, "error")
             return render_template("reservations/form.html", form=request.form, items=items,
                                    events=events, users=users, clash=clash, existing=None)
-        status = "approved" if can("reservation.manage") else "pending"
+        from .sound import is_event_technician
+        status = "approved" if can("reservation.manage") or (
+            not (clash and clash["clash"]) and data["user_id"] == g.user["id"]
+            and is_event_technician(db, data["event_id"], g.user["id"])) else "pending"
         now = audit.utcnow()
         with transaction(db):
             cur = db.execute(
@@ -216,8 +219,13 @@ def new():
 def can_edit(row):
     if can("reservation.manage"):
         return row["status"] in ("pending", "approved")
-    return (can("reservation.create") and row["user_id"] == g.user["id"]
-            and row["status"] == "pending")
+    if not (can("reservation.create") and row["user_id"] == g.user["id"]):
+        return False
+    if row["status"] == "pending":
+        return True
+    # The sound technician keeps adjusting the equipment booked for an event they accepted.
+    from .sound import is_event_technician
+    return row["status"] == "approved" and is_event_technician(get_db(), row["event_id"], g.user["id"])
 
 
 @bp.route("/<int:rid>")
@@ -253,14 +261,17 @@ def edit(rid):
                 flash(e, "error")
             return render_template("reservations/form.html", form=request.form, items=items,
                                    events=events, users=users, clash=clash, existing=row)
-        before = {k: row[k] for k in FIELDS}
+        before = dict({k: row[k] for k in FIELDS}, status=row["status"])
+        status = row["status"]
+        if status == "approved" and not can("reservation.manage") and clash and clash["clash"]:
+            status = "pending"  # a clash someone else created needs a manager's approval again
         with transaction(db):
             db.execute("UPDATE reservations SET item_id=:item_id, user_id=:user_id, event_id=:event_id,"
                        " quantity=:quantity, start_at=:start_at, end_at=:end_at, purpose=:purpose,"
-                       " updated_at=:now, updated_by=:uid WHERE id=:id",
-                       dict(data, now=audit.utcnow(), uid=g.user["id"], id=rid))
+                       " status=:status, updated_at=:now, updated_by=:uid WHERE id=:id",
+                       dict(data, status=status, now=audit.utcnow(), uid=g.user["id"], id=rid))
             audit.record(db, "update", "reservation", rid, summary=row["item_name"],
-                         before=before, after={k: data[k] for k in FIELDS})
+                         before=before, after=dict({k: data[k] for k in FIELDS}, status=status))
         flash(_("Changes saved."), "success")
         return redirect(url_for("reservations.detail", rid=rid))
     return render_template("reservations/form.html", form=row, items=items, events=events,

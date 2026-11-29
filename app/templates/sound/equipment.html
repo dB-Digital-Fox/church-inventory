@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}{{ _('Book equipment') }}{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>🎚 {{ _('Book equipment') }}: {{ req.event_title }}</h1>
+  <div class="actions"><a class="button" href="{{ url_for('events.detail', event_id=req.event_id) }}#sound">← {{ _('Back to the event') }}</a></div>
+</div>
+<section class="card">
+  <dl class="props">
+    <dt>{{ _('Date') }}</dt><dd>{{ req.event_date|local }}{% if req.start_time %}, {{ req.start_time }}{% if req.end_time %}–{{ req.end_time }}{% endif %}{% endif %}</dd>
+    <dt>{{ _('Location') }}</dt><dd>{{ req.location or '—' }}</dd>
+    <dt>{{ _('Asked by') }}</dt><dd>{{ req.requester_name }}</dd>
+    <dt>{{ _('Sound technician') }}</dt><dd>{{ req.technician_name }}</dd>
+  </dl>
+  {% if req.needs %}<div class="writeup"><strong>{{ _('What the band needs') }}:</strong>
+{{ req.needs }}</div>{% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ _('Booked for this event') }}</h2>
+  {{ m.reservation_table(bookings, show_person=True) }}
+  {% if bookings %}
+  <form method="post" action="{{ url_for('sound.done', rid=req.id) }}" class="inlineform">
+    {{ m.csrf() }}
+    <input name="note" maxlength="300" placeholder="{{ _('Note for the band leader (optional)') }}">
+    <button class="primary">✓ {{ _('Booking complete, tell the band leader') }}</button>
+  </form>
+  {% if req.booking_done %}<p class="muted small">{{ _('The band leader was already told. Send it again after changes.') }}</p>{% endif %}
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ _('Add equipment') }}</h2>
+  <form class="filters" method="get">
+    <select name="category" aria-label="{{ _('Category') }}">
+      <option value="">{{ _('All categories') }}</option>
+      {% for c in cats %}<option {{ 'selected' if c == category }}>{{ c }}</option>{% endfor %}
+    </select>
+    <button>{{ _('Filter') }}</button>
+  </form>
+  <form method="post">
+    {{ m.csrf() }}
+    <input type="hidden" name="category" value="{{ category }}">
+    <div class="grid2">
+      <label>{{ _('From') }}<input type="datetime-local" name="start_at" value="{{ start }}" required></label>
+      <label>{{ _('To') }}<input type="datetime-local" name="end_at" value="{{ end }}" required></label>
+    </div>
+    <p class="muted small">{{ _('Preset from an hour before the event (sound check) to an hour after it. “Free” is counted for this time.') }}</p>
+    {% if rows %}
+    <div class="tablewrap"><table>
+      <thead><tr><th>{{ _('Item') }}</th><th>{{ _('Category') }}</th><th>{{ _('Location') }}</th><th>{{ _('Free') }}</th><th>{{ _('Qty') }}</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+      <tr class="{{ 'row-clash' if r.available == 0 }}">
+        <td><a href="{{ url_for('items.detail', item_id=r.item.id) }}">{{ r.item.name }}</a>{% if r.item.condition != 'good' %} <span class="cond c-{{ r.item.condition }}">{{ _(r.item.condition) }}</span>{% endif %}</td>
+        <td>{{ r.item.category }}</td>
+        <td>{{ r.item.location }}</td>
+        <td>{{ r.available }} {{ _('of') }} {{ r.item.quantity }}</td>
+        <td><input type="number" name="qty_{{ r.item.id }}" min="0" max="{{ r.item.quantity }}" value="" placeholder="0" class="narrow" aria-label="{{ _('Qty') }} {{ r.item.name }}"></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <div class="actions"><button class="primary">{{ _('Book selected equipment') }}</button></div>
+    <p class="muted small">{{ _('Bookings are approved straight away. If something clashes with another reservation, it waits for a manager to approve it.') }}</p>
+    {% else %}<p class="muted">{{ _('No items can be booked.') }}</p>{% endif %}
+  </form>
+</section>
+{% endblock %}

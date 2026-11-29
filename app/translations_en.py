@@ -58,4 +58,13 @@ EN = {
     "check": "checked",
     "check_id": "check no.",
     "checked_at": "checked at",
+    'band_leader': 'band leader',
+    'technician': 'sound technician',
+    'tech_request': 'sound request',
+    'booking_done': 'equipment booked',
+    'response_note': 'answer',
+    'technician_id': 'sound technician',
+    'requested_by': 'asked by',
+    'invoice_number': 'invoice number',
+    'needs': 'what the band needs',
 }

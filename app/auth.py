@@ -10,19 +10,23 @@ from .i18n import _
 
 from .db import get_db
 
-ROLES = ("admin", "manager", "member", "auditor")
+ROLES = ("admin", "manager", "member", "technician", "band_leader", "auditor")
+CONTRIBUTORS = {"admin", "manager", "member", "technician", "band_leader"}
 
 PERMISSIONS = {
     "item.edit": {"admin", "manager"},
-    "event.create": {"admin", "manager", "member"},
+    "event.create": CONTRIBUTORS,
     "event.edit_any": {"admin", "manager"},
-    "reservation.create": {"admin", "manager", "member"},
+    "reservation.create": CONTRIBUTORS,
     "reservation.manage": {"admin", "manager"},
     "audit.view": {"admin", "manager", "auditor"},
     "maintenance.manage": {"admin", "manager"},
-    "maintenance.log": {"admin", "manager", "member"},
+    "maintenance.log": CONTRIBUTORS,
     "reports.view": {"admin", "manager", "auditor"},
     "roster.manage": {"admin", "manager"},
+    "sound.request": {"admin", "manager", "band_leader"},   # ask a sound technician for an event
+    "sound.respond": {"technician"},                        # accept / decline, book the equipment
+    "items.import": {"admin", "manager"},
     "admin": {"admin"},
 }
 

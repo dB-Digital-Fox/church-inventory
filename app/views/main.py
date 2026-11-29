@@ -149,6 +149,9 @@ def dashboard():
     from .rosters import upcoming_slots
     my_duties = upcoming_slots(db, days=30, user_id=g.user["id"])
     roster_needed = [] if g.user["role"] == "auditor" else upcoming_slots(db, days=14, need_only=True)
+    from .sound import for_user as sound_for
+    sound_requests = sound_for(db, g.user, upcoming_only=True) \
+        if (can("sound.request") or can("sound.respond")) else []
     activity = []
     if can("audit.view"):
         activity = [audit.with_changes(r) for r in db.execute(
@@ -163,7 +166,7 @@ def dashboard():
     return render_template("dashboard.html", upcoming=upcoming, recent=recent, mine=mine,
                            pending=pending, overdue=overdue, activity=activity, counts=counts,
                            maintenance_due=maintenance_due, my_duties=my_duties,
-                           roster_needed=roster_needed,
+                           roster_needed=roster_needed, sound_requests=sound_requests,
                            now=now)
 
 

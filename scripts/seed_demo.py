@@ -82,7 +82,8 @@ def main():
                           "password2": PW, "language": "en"})
     people = [("maria", "Mária Kováčová", "manager"), ("peter", "Peter Horváth", "member"),
               ("jana", "Jana Szabóová", "member"), ("tomas", "Tomáš Baláž", "member"),
-              ("audit", "Ing. Eva Králová", "auditor")]
+              ("audit", "Ing. Eva Králová", "auditor"), ("lukas", "Lukáš Varga", "technician"),
+              ("zuzana", "Zuzana Hrubá", "band_leader")]
     clients = {}
     for username, name, role in people:
         r = admin.post("/people/new", {"username": username, "full_name": name, "role": role,
@@ -103,6 +104,10 @@ def main():
         ("Mixing desk Yamaha MG10", 1, "Audio & video", "Choir loft", "screen", ((50, 50, 55), (15, 15, 20)), "YMG10-88812", "2021-09-09", "199", "5", ""),
         ("Extension cords 25 m", 6, "Technical", "Storage", None, None, "", "", "", "", ""),
         ("Christmas nativity set", 1, "Decorations", "Attic", None, None, "", f"{today.year}-01-06", "850", "", "Ladies' rosary group"),
+        ("Vocal microphone Shure SM58", 6, "Audio & video", "Sound cabinet", "mic", ((70, 70, 80), (20, 20, 25)), "", "2026-03-14", "99.90", "6", ""),
+        ("XLR cable 10 m", 16, "Audio & video", "Sound cabinet", None, None, "", "2026-03-14", "8.90", "", ""),
+        ("Stage monitor 12 inch", 2, "Audio & video", "Choir loft", None, None, "", "2024-05-02", "349", "8", ""),
+        ("DI box", 4, "Audio & video", "Sound cabinet", None, None, "", "2026-03-14", "29.90", "", ""),
         ("Fire extinguisher 6 kg", 4, "Safety", "Church, hall, sacristy", None, None, "", "2020-02-01", "45", "10", ""),
     ]
     item_ids = {}
@@ -210,6 +215,27 @@ def main():
     for role, who in ((6, "peter"), (5, "tomas"), (5, "")):
         admin.post(f"/rosters/event/{concert_id}/add", {"role_id": str(role), "user_id": ids.get(who, "")})
     db.close()
+
+    # sound: the band leader asks the technician, who accepts and books the equipment
+    lukas, zuzana = clients["lukas"], clients["zuzana"]
+    db = connect(app.config["DATABASE"])
+    tech_id = db.execute("SELECT id FROM users WHERE username = 'lukas'").fetchone()[0]
+    db.close()
+    worship = new_id(zuzana.post("/events/new", {
+        "title": "Youth worship night", "type_id": "6", "event_date": d(9), "start_time": "18:30",
+        "end_time": "20:30", "location": "Church", "description": "Worship band with the youth choir."}))
+    zuzana.post(f"/sound/request/{worship}", {"technician_id": str(tech_id), "needs":
+                "4 vocal mics, 2 DI boxes (keyboard, acoustic guitar), 2 monitors.\nSound check at 17:30."})
+    lukas.post("/sound/1/respond", {"action": "accept", "note": "I'll be there at 17:00."})
+    lukas.post("/sound/1/equipment", {"start_at": f"{d(9)}T17:00", "end_at": f"{d(9)}T21:30",
+                                      f"qty_{item_ids['Vocal microphone Shure SM58']}": "4",
+                                      f"qty_{item_ids['XLR cable 10 m']}": "8",
+                                      f"qty_{item_ids['DI box']}": "2",
+                                      f"qty_{item_ids['Stage monitor 12 inch']}": "2",
+                                      f"qty_{item_ids['Mixing desk Yamaha MG10']}": "1"})
+    lukas.post("/sound/1/done", {"note": "Everything is in the sound cabinet."})
+    zuzana.post(f"/sound/request/{concert_id}", {"technician_id": str(tech_id),
+                                                 "needs": "Choir mics and two for the brass quartet."})
 
     # stocktaking from the phone app
     import json as _json

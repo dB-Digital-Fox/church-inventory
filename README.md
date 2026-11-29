@@ -8,13 +8,15 @@ A small, self-hosted web app for a parish or church community to keep track of:
 - **Maintenance and inspections**: recurring tasks such as fire extinguisher checks, electrical inspections (revízie), organ tuning or boiler service, with due dates, a responsible person or contractor, reminders by email/WhatsApp (14, 7 and 1 day before, then weekly while overdue), and a history of the work done with photos, result and cost.
 - **Donations and asset value**: how each item was acquired (purchase or donation, and from whom), its value, and straight-line depreciation over its useful life. A yearly **assets and donations report** for the diocese or the insurer can be printed, saved as PDF or downloaded as CSV.
 - **Volunteer rosters**: who reads, serves at the altar, sings, ushers, does the sound or cleans at each event. Places can be assigned or left open for people to sign up. Someone who can't come asks for a replacement and stays on until another person takes over. Everyone gets a reminder the day before, and managers hear about gaps two days ahead. Duties appear in each person's calendar.
+- **Sound technician requests**: a band leader asks the sound technician for an event; the technician accepts or declines, and after accepting books all the equipment for it on one page (approved straight away unless it clashes with another booking). The band leader gets the equipment list when it's done. Everyone gets a message at each step, and reminders before the event.
+- **Import inventory from CSV, Excel or text files**, for example made from a PDF invoice. Only the name is required; headers can be English or Slovak; a preview shows every problem before anything is saved; supplier, invoice number and date can be given once for the whole invoice. Details can be filled in later by exporting, filling in and importing again. See [docs/import.md](docs/import.md) and the [example files](examples/import/).
 - **Photo galleries** for finished events, either for members only or public (no login, for the parish website or Facebook). Public galleries show only the title, date and photos, never the write-up or names.
 - **Phone app (works offline)**: install the site on a phone's home screen, scan the QR label on an item or room, and note where it is and its condition. This works without signal, in the cellar or the bell tower. Checks wait on the phone and are sent when it's back online. Good for the yearly stocktaking. See [docs/phone-app.md](docs/phone-app.md).
 - **Reports and exports** as Excel files or printable pages (save as PDF): the inventory list, the assets and donations report, an **event summary for the parish council** (by type, who helped how often, every event with its write-up), the year's maintenance, and an **annual audit export** with the year's changes and an integrity check of the log.
 - **Reservations and borrowing**: request, approve, hand out and return items, with a **clear warning when bookings clash** (quantity-aware: 10 chairs can be booked by several people as long as no more than 10 are out at once).
 - **Audit trail**: every change is recorded with who, when, and exactly what changed (before → after). The log is **append-only and hash-chained**, so it can serve as evidence. Records are edited with full history and archived instead of deleted. Photos are never deleted, only hidden.
 - **Calendar**: each person gets a private calendar link (iCal) for Google Calendar, Outlook or iPhone that shows events and reservations and updates automatically.
-- **Notifications** by **email** and **WhatsApp**: new reservation requests (with the clash warning), approvals and rejections, a reminder the day before, overdue returns, maintenance due dates, roster duties and swaps, and a daily audit fingerprint for auditors.
+- **Notifications** by **email** and **WhatsApp**: new reservation requests (with the clash warning), approvals and rejections, a reminder the day before, overdue returns, maintenance due dates, roster duties and swaps, sound technician requests and answers, and a daily audit fingerprint for auditors.
 - **Slovak and English** interface (Slovak by default; each person can switch).
 - **Nightly backups** of the database and photos.
 
@@ -34,6 +36,8 @@ License: **GNU AGPL-3.0**. You can use, change and share it freely. If you run a
 | **Assets and donations report** for the diocese or insurance (print, PDF, CSV)<br>![Assets report](docs/screenshots/assets-report.png) | **Overview** for managers: approvals, overdue returns, maintenance due<br>![Overview](docs/screenshots/dashboard.png) |
 | **Volunteer rosters**: my duties, places that need help, sign up or take over<br>![Rosters](docs/screenshots/rosters.png) | **Roster on the event page**, assigned by a manager<br>![Event roster](docs/screenshots/event-roster.png) |
 | **Public photo galleries**, no login needed<br>![Public gallery](docs/screenshots/gallery-public.png) | **Phone app**: scan a label and record a check, also offline<br><img src="docs/screenshots/mobile-quick-check.png" alt="Quick check" width="260"> |
+| **Sound technician** on the event page: asked by the band leader, accepted, equipment booked<br>![Sound technician](docs/screenshots/event-sound.png) | **Booking the equipment** for an event in one go, with what is free at that time<br>![Book equipment](docs/screenshots/sound-equipment.png) |
+| **Import preview**: columns recognised, values checked, nothing saved yet<br>![Import preview](docs/screenshots/import-preview.png) | **Import page** with the columns that are required, recommended or can wait<br>![Import](docs/screenshots/import.png) |
 | **Reports**: printable or Excel<br>![Reports](docs/screenshots/reports.png) | **Event summary** for the parish council<br>![Event summary](docs/screenshots/event-summary.png) |
 | **Clash warning** while booking, shown live as you pick the time<br>![Reservation clash](docs/screenshots/reservation-clash.png) | **Reservations** with clashes highlighted<br>![Reservations](docs/screenshots/reservations.png) |
 | **Audit log**: who changed what and when, before → after, with integrity check<br>![Audit log](docs/screenshots/audit-log.png) | **People** and how many events each person did<br>![People](docs/screenshots/people.png) |
@@ -47,9 +51,23 @@ License: **GNU AGPL-3.0**. You can use, change and share it freely. If you run a
 | Role | Can do |
 |---|---|
 | **Admin** | Everything, including people, event types, backups and settings |
-| **Manager** | Manage inventory and rooms, approve and hand out reservations, edit any event and roster, plan maintenance, see reports and the audit log |
+| **Manager** | Manage and import inventory and rooms, ask a sound technician, approve and hand out reservations, edit any event and roster, plan maintenance, see reports and the audit log |
 | **Member** | Log events, edit their own events and their rosters, sign up for duties and swap them, request reservations, cancel their own requests, record maintenance work |
+| **Sound technician** | Like a member, and accepts or declines sound requests, books the equipment for the events they accepted (approved straight away unless it clashes) and tells the band leader when it's booked |
+| **Band leader** | Like a member, and asks a sound technician for an event, saying what the band needs; can cancel the request |
 | **Auditor** | Read-only access to everything, including the audit log, all reports, the annual audit export and the Excel/CSV exports |
+
+---
+
+## Sound technician requests
+
+1. An admin gives someone the **Sound technician** role and the band leaders the **Band leader** role (People → Edit).
+2. The band leader opens the event (or creates it) and, under **Sound technician**, picks the technician and writes what the band needs. The technician gets an email/WhatsApp message.
+3. The technician presses **Accept** or **Decline** on the event page, with an optional note. The band leader is told either way. After accepting, the technician is added to the event's participants, so it shows in their calendar.
+4. The technician presses **Book equipment** and enters how many of each item they need. The time is preset from an hour before the event (sound check) to an hour after it, and the page shows how many pieces are free then. Bookings are approved straight away; anything that clashes with another reservation waits for a manager. Managers get one message listing what was booked.
+5. **Booking complete, tell the band leader** sends the band leader the equipment list.
+
+Reminders (with the daily reminders): the technician hears about requests still unanswered for events in the next three days, and the day before the event gets the equipment list (or a warning that nothing is booked yet). The band leader is told two days before if there's still no answer. A technician who can't come after accepting can withdraw, and the band leader can cancel the request; the other side is told.
 
 ---
 

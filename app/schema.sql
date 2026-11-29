@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
     full_name        TEXT NOT NULL,
     email            TEXT NOT NULL DEFAULT '',
     phone            TEXT NOT NULL DEFAULT '',          -- WhatsApp number, international format
-    role             TEXT NOT NULL CHECK (role IN ('admin','manager','member','auditor')),
+    role             TEXT NOT NULL CHECK (role IN ('admin','manager','member','auditor','technician','band_leader')),
     password_hash    TEXT NOT NULL,
     must_change_password INTEGER NOT NULL DEFAULT 0,
     language         TEXT NOT NULL DEFAULT '',
@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS items (
     serial_number   TEXT NOT NULL DEFAULT '',
     purchase_date   TEXT NOT NULL DEFAULT '',
     purchase_value  TEXT NOT NULL DEFAULT '',
+    supplier        TEXT NOT NULL DEFAULT '',          -- shop or company it was bought from
+    invoice_number  TEXT NOT NULL DEFAULT '',
     condition       TEXT NOT NULL DEFAULT 'good',
     description     TEXT NOT NULL DEFAULT '',
     reservable      INTEGER NOT NULL DEFAULT 1,
@@ -179,6 +181,26 @@ CREATE TABLE IF NOT EXISTS maintenance_log (
     updated_by   INTEGER REFERENCES users(id)
 );
 CREATE INDEX IF NOT EXISTS maintenance_log_item ON maintenance_log(item_id, done_on);
+
+-- A band leader (or manager) asks a sound technician to run the sound for an event.
+-- The technician accepts or declines, and after accepting books the equipment for it.
+CREATE TABLE IF NOT EXISTS tech_requests (
+    id             INTEGER PRIMARY KEY,
+    event_id       INTEGER NOT NULL REFERENCES events(id),
+    requested_by   INTEGER NOT NULL REFERENCES users(id),
+    technician_id  INTEGER NOT NULL REFERENCES users(id),
+    status         TEXT NOT NULL CHECK (status IN ('pending','accepted','declined','cancelled')),
+    needs          TEXT NOT NULL DEFAULT '',        -- what the band needs: mics, DI boxes, monitors…
+    response_note  TEXT NOT NULL DEFAULT '',
+    booking_done   INTEGER NOT NULL DEFAULT 0,      -- technician finished booking the equipment
+    responded_at   TEXT NOT NULL DEFAULT '',
+    created_at     TEXT NOT NULL,
+    created_by     INTEGER REFERENCES users(id),
+    updated_at     TEXT NOT NULL,
+    updated_by     INTEGER REFERENCES users(id)
+);
+CREATE INDEX IF NOT EXISTS tech_requests_event ON tech_requests(event_id);
+CREATE INDEX IF NOT EXISTS tech_requests_technician ON tech_requests(technician_id, status);
 
 -- Append-only, hash-chained audit log.
 CREATE TABLE IF NOT EXISTS audit_log (

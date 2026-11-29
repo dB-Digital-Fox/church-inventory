@@ -191,12 +191,17 @@ def detail(event_id):
     reservations = annotate_clashes(db, db.execute(
         RES_SQL + "WHERE r.event_id = ? ORDER BY r.start_at", (event_id,)).fetchall())
     from .rosters import can_manage, event_slots, roles
+    from . import sound
     slots = event_slots(db, event_id)
+    sound_requests = sound.event_requests(db, event_id)
     return render_template("events/detail.html", event=event, people=participants(db, event_id),
                            photos=photos_for(db, "event", event_id), reservations=reservations,
                            history=audit.history(db, "event", event_id),
                            can_edit=can_edit_event(event), slots=slots,
                            can_roster=can_manage(event), roster_roles=roles(db),
+                           sound_requests=sound_requests,
+                           sound_active=sound.active_request(db, event_id),
+                           technicians=sound.technicians(db), sound=sound,
                            active_users=db.execute("SELECT id, full_name FROM users WHERE active = 1"
                                                    " AND role != 'auditor' ORDER BY full_name"
                                                    ).fetchall())

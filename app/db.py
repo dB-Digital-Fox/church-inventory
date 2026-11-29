@@ -103,6 +103,8 @@ ITEM_COLUMNS = {
     "donor": "TEXT NOT NULL DEFAULT ''",
     "unit_value": "REAL",
     "useful_life_years": "INTEGER NOT NULL DEFAULT 0",
+    "supplier": "TEXT NOT NULL DEFAULT ''",
+    "invoice_number": "TEXT NOT NULL DEFAULT ''",
 }
 
 
@@ -110,8 +112,39 @@ def _columns(conn, table):
     return {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
 
 
+def _rebuild_users(conn):
+    """Recreate the users table with the current role list (SQLite can't change a CHECK).
+
+    Ids stay the same, so every reference from other tables keeps pointing at the right person.
+    """
+    import re
+    with open(os.path.join(os.path.dirname(__file__), "schema.sql"), encoding="utf-8") as f:
+        ddl = re.search(r"CREATE TABLE IF NOT EXISTS users \((.*?)\n\);", f.read(), re.S).group(1)
+    cols = ", ".join(_ordered_columns(conn, "users"))
+    conn.execute("PRAGMA foreign_keys = OFF")
+    try:
+        conn.executescript(f"""
+            BEGIN;
+            CREATE TABLE users_new ({ddl}
+            );
+            INSERT INTO users_new ({cols}) SELECT {cols} FROM users;
+            DROP TABLE users;
+            ALTER TABLE users_new RENAME TO users;
+            COMMIT;
+        """)
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
+
+
+def _ordered_columns(conn, table):
+    return [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]
+
+
 def migrate(conn):
     """Bring databases created by older versions up to the current schema."""
+    users_sql = conn.execute("SELECT sql FROM sqlite_master WHERE name = 'users'").fetchone()[0]
+    if "'band_leader'" not in users_sql:
+        _rebuild_users(conn)
     have = _columns(conn, "items")
     for name, ddl in ITEM_COLUMNS.items():
         if name not in have:

@@ -1,0 +1,4 @@
+name	quantity	location	condition
+Folding table	12	Parish hall	good
+Christmas lights 20 m	6	Attic	fair
+Banner stand	2	Storage	damaged

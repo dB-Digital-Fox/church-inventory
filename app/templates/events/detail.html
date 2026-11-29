@@ -65,6 +65,59 @@
   <p class="muted small">{{ _('People get a message when they are added, and a reminder the day before. Anyone can sign up for an open place or take over when someone asks for a replacement.') }}</p>
   {% endif %}
 </section>
+<section class="card" id="sound">
+  <h2>🎚 {{ _('Sound technician') }}</h2>
+  {% set q = sound_active %}
+  {% if q %}
+  <dl class="props">
+    <dt>{{ _('Sound technician') }}</dt><dd>{{ q.technician_name }} {{ m.sound_status(q) }}</dd>
+    <dt>{{ _('Asked by') }}</dt><dd>{{ q.requester_name }}, {{ q.created_at|dt }}</dd>
+    {% if q.needs %}<dt>{{ _('What the band needs') }}</dt><dd class="prewrap">{{ q.needs }}</dd>{% endif %}
+    {% if q.response_note %}<dt>{{ _('Answer') }}</dt><dd>{{ q.response_note }}</dd>{% endif %}
+  </dl>
+  {% if q.status == 'pending' and q.technician_id == g.user.id and not event.archived %}
+  <form method="post" action="{{ url_for('sound.respond', rid=q.id) }}" class="inlineform">
+    {{ m.csrf() }}
+    <input name="note" maxlength="300" placeholder="{{ _('Note (optional)') }}">
+    <button name="action" value="accept" class="primary">✓ {{ _('Accept') }}</button>
+    <button name="action" value="decline" class="danger">✕ {{ _('Decline') }}</button>
+  </form>
+  {% endif %}
+  <div class="actions">
+    {% if sound.can_book(q) %}<a class="button primary" href="{{ url_for('sound.equipment', rid=q.id) }}">🎚 {{ _('Book equipment') }}</a>{% endif %}
+    {% if q.status == 'accepted' and q.technician_id == g.user.id and not event.archived %}
+    <details class="swap"><summary class="linkbutton">{{ _("I can't do it after all") }}</summary>
+      <form method="post" action="{{ url_for('sound.respond', rid=q.id) }}" class="inlineform">{{ m.csrf() }}
+        <input name="note" maxlength="300" placeholder="{{ _('Note (optional)') }}"><button name="action" value="decline" class="danger">{{ _('Withdraw') }}</button>
+      </form>
+    </details>
+    {% endif %}
+    {% if sound.can_cancel(q) %}
+    <form method="post" action="{{ url_for('sound.cancel', rid=q.id) }}" class="inline" data-confirm="{{ _('Cancel the request to the sound technician?') }}">{{ m.csrf() }}<button class="linkbutton danger">{{ _('Cancel request') }}</button></form>
+    {% endif %}
+  </div>
+  {% elif can('sound.request') and not event.archived %}
+    {% if technicians %}
+    <form method="post" action="{{ url_for('sound.create', event_id=event.id) }}">
+      {{ m.csrf() }}
+      <div class="grid2">
+        <label>{{ _('Sound technician') }}<select name="technician_id" required>
+          {% if technicians|length > 1 %}<option value="">—</option>{% endif %}
+          {% for t in technicians %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}
+        </select></label>
+      </div>
+      <label>{{ _('What the band needs') }}<textarea name="needs" rows="3" placeholder="{{ _('e.g. 4 vocal mics, 2 DI boxes for keyboard and guitar, 2 monitors, sound check at 17:00') }}"></textarea></label>
+      <button class="primary">{{ _('Ask the sound technician') }}</button>
+    </form>
+    {% else %}<p class="muted">{{ _('Nobody has the sound technician role yet. An administrator can give it to someone under People.') }}</p>{% endif %}
+  {% else %}<p class="muted">{{ _('No sound technician requested.') }}</p>{% endif %}
+  {% set past = sound_requests|rejectattr('status', 'in', ['pending', 'accepted'])|list %}
+  {% if past %}
+  <details><summary>{{ _('Earlier requests') }} ({{ past|length }})</summary>
+    <ul class="timeline">{% for p in past %}<li>{{ p.technician_name }} · {{ m.sound_status(p) }}{% if p.response_note %} — „{{ p.response_note }}“{% endif %} <span class="ts">{{ p.updated_at|dt }}</span></li>{% endfor %}</ul>
+  </details>
+  {% endif %}
+</section>
 <section class="card">
   <h2>{{ _('Photos') }}</h2>
   {% if event.gallery != 'off' and photos %}<p><a href="{{ url_for('gallery.event', event_id=event.id) }}">🖼 {{ _('Open the gallery') }}</a> · {{ _('public, anyone with the link') if event.gallery == 'public' else _('members only') }}</p>{% endif %}

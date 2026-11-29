@@ -27,6 +27,7 @@
     <a href="{{ url_for('items.index', kind='space') }}" class="{{ 'on' if ep.startswith('items.') and is_space }}">{{ _('Rooms') }}</a>
     <a href="{{ url_for('events.index') }}" class="{{ 'on' if ep.startswith('events.') or ep.startswith('gallery.') }}">{{ _('Events') }}</a>
     <a href="{{ url_for('rosters.index') }}" class="{{ 'on' if ep.startswith('rosters.') }}">{{ _('Rosters') }}</a>
+    {% if can('sound.request') or can('sound.respond') %}<a href="{{ url_for('sound.index') }}" class="{{ 'on' if ep.startswith('sound.') }}">{{ _('Sound') }}</a>{% endif %}
     <a href="{{ url_for('reservations.index') }}" class="{{ 'on' if ep.startswith('reservations.') }}">{{ _('Reservations') }}</a>
     <a href="{{ url_for('maintenance.index') }}" class="{{ 'on' if ep.startswith('maintenance.') }}">{{ _('Maintenance') }}</a>
     <a href="{{ url_for('users.index') }}" class="{{ 'on' if ep.startswith('users.') }}">{{ _('People') }}</a>

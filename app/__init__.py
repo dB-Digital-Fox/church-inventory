@@ -12,7 +12,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from . import auth, i18n, utils
 from .db import close_db, connect, get_state, init_db, set_state
 
-__version__ = "0.2.0"
+__version__ = "0.5.0"
 
 
 def _bool(value, default=False):
@@ -150,9 +150,9 @@ def create_app(overrides=None):
         return render_template("error.html", error=err), err.code
 
     from .views import (admin, audit_views, calendar, events, gallery, items, main, maintenance,
-                        mobile, reports, reservations, rosters, users)
+                        imports, mobile, reports, reservations, rosters, sound, users)
     for module in (main, items, events, reservations, users, audit_views, calendar, admin,
-                   maintenance, reports, rosters, gallery, mobile):
+                   maintenance, reports, rosters, gallery, mobile, sound, imports):
         app.register_blueprint(module.bp)
 
     from . import cli

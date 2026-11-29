@@ -26,6 +26,8 @@
       <dt>{{ _('Value') }}</dt><dd>{{ total_value|money }}{% if item.quantity != 1 %} <span class="muted">({{ item.quantity }} × {{ item.unit_value|money }})</span>{% endif %}</dd>
       {% if item.useful_life_years %}<dt>{{ _('Book value today') }}</dt><dd>{{ book_value|money }} <span class="muted">({{ _('depreciated over {n} years', n=item.useful_life_years) }})</span></dd>{% endif %}
       {% endif %}
+      {% if item.supplier %}<dt>{{ _('Supplier') }}</dt><dd>{{ item.supplier }}</dd>{% endif %}
+      {% if item.invoice_number %}<dt>{{ _('Invoice number') }}</dt><dd>{{ item.invoice_number }}</dd>{% endif %}
       {% if item.purchase_value %}<dt>{{ _('Price note / invoice') }}</dt><dd>{{ item.purchase_value }}</dd>{% endif %}
     </dl>
     {% if item.description %}<div class="writeup">{{ item.description }}</div>{% endif %}

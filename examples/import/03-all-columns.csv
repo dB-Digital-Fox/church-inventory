@@ -1,0 +1,4 @@
+name,quantity,category,location,serial_number,purchase_date,unit_value,supplier,invoice_number,condition,description,acquisition,donor,useful_life_years,reservable
+Projector Epson EB-X49,1,AV,Parish hall cabinet,X5QK123456,2023-03-14,489.00,Alza,FV2023-00891,good,With remote and HDMI cable,purchase,,5,yes
+Processional cross,1,Liturgy,Sacristy,,2019-04-21,,,,good,Silver-plated,donation,Novák family,0,no
+Wireless mic Sennheiser XSW 2,2,Audio,Sound cabinet,,2025-11-02,329.00,Thomann,TH-55102931,fair,One belt pack has a loose clip,purchase,,5,yes

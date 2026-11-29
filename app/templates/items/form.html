@@ -29,6 +29,8 @@
       <label>{{ _('Acquired on') }}<input name="purchase_date" type="date" value="{{ item.purchase_date or '' }}"></label>
       <label>{{ _('Value of one piece (€)') }}<input name="unit_value" inputmode="decimal" value="{{ item.unit_value if item.unit_value is not none else '' }}" placeholder="0,00"></label>
       <label>{{ _('Useful life (years, 0 = not depreciated)') }}<input name="useful_life_years" type="number" min="0" value="{{ item.useful_life_years or 0 }}"></label>
+      <label>{{ _('Supplier') }}<input name="supplier" value="{{ item.supplier or '' }}" placeholder="{{ _('shop or company') }}"></label>
+      <label>{{ _('Invoice number') }}<input name="invoice_number" value="{{ item.invoice_number or '' }}"></label>
       <label>{{ _('Price note / invoice') }}<input name="purchase_value" value="{{ item.purchase_value or '' }}" placeholder="{{ _('e.g. invoice 2026/114') }}"></label>
     </div>
   </fieldset>

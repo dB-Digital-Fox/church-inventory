@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}{{ _('Import preview') }}{% endblock %}
+{% block content %}
+<div class="head"><h1>⤒ {{ _('Import preview') }}: {{ data.filename }}</h1></div>
+<section class="card">
+  <div class="stats">
+    <div class="stat"><b>{{ counts['create'] }}</b><span>{{ _('new items') }}</span></div>
+    <div class="stat"><b>{{ counts['update'] }}</b><span>{{ _('updated items') }}</span></div>
+    <div class="stat"><b>{{ counts['skip'] }}</b><span>{{ _('skipped rows') }}</span></div>
+  </div>
+  {% if 'names_only' in data.notes %}<p class="flash info">{{ _('No header row: every line was read as an item name.') }}</p>{% endif %}
+  {% if 'description_as_name' in data.notes %}<p class="flash info">{{ _('There is no name column, so the description column is used as the name.') }}</p>{% endif %}
+  {% if counts.errors %}<p class="flash error">{{ _('{n} rows have errors and will be skipped. Fix them in the file and upload it again, or import the rest now.', n=counts.errors) }}</p>{% endif %}
+  {% if counts.warnings %}<p class="flash warning">{{ _('{n} rows have warnings. They will be imported; check that the values are right.', n=counts.warnings) }}</p>{% endif %}
+  <p class="small"><strong>{{ _('Columns found') }}:</strong>
+    {% for h, f in data.mapping if f %}<span class="status">{{ h or '—' }} → {{ field_label(f) }}</span> {% endfor %}
+  </p>
+  {% if ignored %}<p class="small muted"><strong>{{ _('Ignored columns') }}:</strong> {{ ignored|join(', ') }}</p>{% endif %}
+  {% if common %}<p class="small"><strong>{{ _('Same for every row') }}:</strong> {% for k, v in common %}{{ field_label(k) }}: {{ v }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+  <form method="post" class="actions">
+    {{ m.csrf() }}
+    {% if counts['create'] or counts['update'] %}<button class="primary">{{ _('Import {n} rows', n=counts['create'] + counts['update']) }}</button>{% endif %}
+    <a class="button" href="{{ url_for('imports.upload') }}">{{ _('Upload a different file') }}</a>
+  </form>
+</section>
+<section class="card">
+  <div class="tablewrap"><table>
+    <thead><tr><th>{{ _('Row') }}</th><th></th>{% for f in shown %}<th>{{ field_label(f) }}</th>{% endfor %}<th>{{ _('Problems') }}</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr class="{{ 'row-clash' if r.errors }}">
+      <td>{{ r.line }}</td>
+      <td class="nowrap">{% if r.action == 'create' %}<span class="status s-approved">+ {{ _('new') }}</span>{% elif r.action == 'update' %}<span class="status s-checked_out">✎ #{{ r.item_id }}</span>{% else %}<span class="status s-cancelled">{{ _('skip') }}</span>{% endif %}</td>
+      {% for f in shown %}
+      {% set v = r.data.get(f) %}
+      <td>{% if f == 'name' and r.action == 'update' and v is none %}<span class="muted">{{ r.item_name }}</span>{% elif f == 'unit_value' and v is not none %}{{ v|money }}{% elif f == 'purchase_date' %}{{ v|local if v else '' }}{% elif f == 'condition' and v %}{{ _(v) }}{% else %}{{ v if v is not none }}{% endif %}</td>
+      {% endfor %}
+      <td class="small">
+        {% for e in r.errors %}<div class="s-rejected">✕ {{ e }}</div>{% endfor %}
+        {% for w in r.warnings %}<div class="s-pending">⚠ {{ w }}</div>{% endfor %}
+        {% if r.action == 'skip' and not r.errors %}<span class="muted">{{ _('nothing to change') }}</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

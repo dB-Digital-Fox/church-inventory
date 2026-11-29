@@ -189,14 +189,15 @@ def inventory_xlsx():
             check = last.get(i["id"])
             rows.append([i["id"], i["name"], _(i["kind"]), i["category"], i["location"], i["quantity"],
                          _(i["condition"]), i["serial_number"], _(i["acquisition"]), i["donor"],
-                         i["purchase_date"], i["unit_value"], total_value(i), i["description"],
+                         i["purchase_date"], i["supplier"], i["invoice_number"], i["unit_value"],
+                         total_value(i), i["description"],
                          check["checked_at"][:10] if check else "", check["full_name"] if check else ""])
     wb = xlsx.new_workbook()
     heads = [_("#"), _("Name"), _("Type of record"), _("Category"), _("Location"), _("Qty"),
              _("Condition"), _("Serial number"), _("Origin"), _("Donor"), _("Acquired on"),
-             _("Value of one piece (€)"), _("Value"), _("Description / notes"), _("Last checked"),
-             _("Checked by")]
-    xlsx.sheet(wb, _("Inventory"), heads, rows, money=heads[11:13], first=True,
+             _("Supplier"), _("Invoice number"), _("Value of one piece (€)"), _("Value"),
+             _("Description / notes"), _("Last checked"), _("Checked by")]
+    xlsx.sheet(wb, _("Inventory"), heads, rows, money=heads[13:15], first=True,
                notes=[f"{_('Inventory list')} — {fmt_dt(audit.utcnow())} · {g.user['full_name']}"])
     log_export(db, "inventory Excel")
     return xlsx.response(wb, f"inventory-{now_local():%Y-%m-%d}.xlsx")

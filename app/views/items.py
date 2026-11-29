@@ -17,7 +17,7 @@ bp = Blueprint("items", __name__, url_prefix="/items")
 
 FIELDS = ("name", "category", "location", "quantity", "serial_number", "purchase_date",
           "purchase_value", "condition", "description", "reservable", "kind", "acquisition",
-          "donor", "unit_value", "useful_life_years")
+          "donor", "unit_value", "useful_life_years", "supplier", "invoice_number")
 KINDS = ("item", "space")
 
 
@@ -52,6 +52,8 @@ def parse_form(form):
         "acquisition": form.get("acquisition") if form.get("acquisition") in ACQUISITIONS
         else "purchase",
         "donor": form.get("donor", "").strip(),
+        "supplier": form.get("supplier", "").strip(),
+        "invoice_number": form.get("invoice_number", "").strip(),
         "useful_life_years": to_int(form.get("useful_life_years") or 0, None, minimum=0),
     }
     errors = []
@@ -83,8 +85,8 @@ def query_items(db, args):
     q = args.get("q", "").strip()
     if q:
         where.append("(name LIKE ? OR description LIKE ? OR serial_number LIKE ? OR category LIKE ?"
-                     " OR location LIKE ?)")
-        params += [f"%{q}%"] * 5
+                     " OR location LIKE ? OR supplier LIKE ? OR invoice_number LIKE ?)")
+        params += [f"%{q}%"] * 7
     for field in ("category", "location", "condition"):
         if args.get(field):
             where.append(f"{field} = ?")

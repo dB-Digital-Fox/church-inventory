@@ -36,6 +36,18 @@ DYNAMIC = [
     "Roster swap", "Replacement needed",
     # v0.4: exports, phone app
     "check", "check_id", "checked_at",
+    # v0.5: sound technician requests, imports
+    "technician", "band_leader", "tech_request", "accepted", "declined", "booking_done", "accept",
+    "decline", "import", "supplier", "invoice_number", "needs", "response_note", "technician_id",
+    "requested_by",
+    "Sound technician accepted: {event}", "Sound technician declined: {event}",
+    "Sound technician cancelled: {event}", "{who} will do the sound for:",
+    "{who} cannot do the sound for:", "{who} can no longer do the sound for:",
+    "The file is empty.", "The Excel file could not be read. Save it again as .xlsx and retry.",
+    "Old Excel files (.xls) are not supported. In Excel choose Save as → Excel Workbook (.xlsx), or CSV.",
+    "Upload a .csv, .xlsx or .txt file.",
+    "No header row was found. The first row should name the columns, e.g. name; quantity; category.",
+    "The file has more than 5000 rows. Split it into smaller files.",
 ]
 
 
