@@ -2,7 +2,7 @@
 {% import 'macros.html' as m with context %}
 {% block title %}{{ _('Sound') }}{% endblock %}
 {% block content %}
-<div class="head"><h1>🎚 {{ _('Sound technician requests') }}</h1></div>
+<div class="head"><h1>{{ m.icon('sliders') }} {{ _('Sound technician requests') }}</h1></div>
 <p class="muted">{{ _('A band leader asks a sound technician on the event page. The technician accepts or declines, and after accepting books the equipment for the event. Everyone gets a message at each step and a reminder before the event.') }}</p>
 {% if not technicians %}<div class="flash warning">{{ _('Nobody has the sound technician role yet. An administrator can give it to someone under People.') }}</div>{% endif %}
 <section class="card">

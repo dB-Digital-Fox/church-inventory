@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
 {% block title %}{{ _('Photo galleries') }}{% endblock %}
 {% block content %}
 {% include 'gallery/_header.html' %}
@@ -9,7 +10,7 @@
   <a class="gallery-card" href="{{ url_for('gallery.event', event_id=e.id) }}">
     <img src="{{ url_for('gallery.thumb', photo_id=e.cover_id) }}" alt="" loading="lazy">
     <span class="title">{{ e.title }}</span>
-    <span class="muted">{{ e.event_date|local }} · {{ type_name(e) }} · {{ _('{n} photos', n=e.photo_count) }}{% if g.user and e.gallery == 'members' %} · 🔒{% endif %}</span>
+    <span class="muted">{{ e.event_date|local }} · {{ type_name(e) }} · {{ _('{n} photos', n=e.photo_count) }}{% if g.user and e.gallery == 'members' %} · {{ m.icon('lock') }}{% endif %}</span>
   </a>
   {% endfor %}
 </div>

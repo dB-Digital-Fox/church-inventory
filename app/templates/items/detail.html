@@ -7,7 +7,7 @@
   <div class="actions">
     {% if can('reservation.create') and item.reservable and not item.archived %}<a class="button primary" href="{{ url_for('reservations.new', item_id=item.id) }}">{{ _('Reserve') }}</a>{% endif %}
     {% if can('item.edit') %}<a class="button" href="{{ url_for('items.edit', item_id=item.id) }}">{{ _('Edit') }}</a>{% endif %}
-    <a class="button" href="{{ url_for('items.labels', id=item.id) }}">🏷 {{ _('QR label') }}</a>
+    <a class="button" href="{{ url_for('items.labels', id=item.id) }}">{{ m.icon('tag') }} {{ _('QR label') }}</a>
   </div>
 </div>
 <div class="grid2">
@@ -20,7 +20,7 @@
       <dt>{{ _('Condition') }}</dt><dd><span class="cond c-{{ item.condition }}">{{ _(item.condition) }}</span></dd>
       <dt>{{ _('Serial number') }}</dt><dd>{{ item.serial_number or '—' }}</dd>
       <dt>{{ _('Can be reserved / borrowed') }}</dt><dd>{{ _('yes') if item.reservable else _('no') }}</dd>
-      <dt>{{ _('How it was acquired') }}</dt><dd>{{ _(item.acquisition) }}{% if item.donor %} — 🎁 {{ item.donor }}{% endif %}</dd>
+      <dt>{{ _('How it was acquired') }}</dt><dd>{{ _(item.acquisition) }}{% if item.donor %} — {{ m.icon('gift') }} {{ item.donor }}{% endif %}</dd>
       <dt>{{ _('Acquired on') }}</dt><dd>{{ item.purchase_date|local or '—' }}</dd>
       {% if item.unit_value is not none %}
       <dt>{{ _('Value') }}</dt><dd>{{ total_value|money }}{% if item.quantity != 1 %} <span class="muted">({{ item.quantity }} × {{ item.unit_value|money }})</span>{% endif %}</dd>
@@ -49,7 +49,7 @@
 </section>
 <section class="card">
   <div class="head">
-    <h2>🔧 {{ _('Maintenance and inspections') }}</h2>
+    <h2>{{ m.icon('wrench') }} {{ _('Maintenance and inspections') }}</h2>
     <div class="actions">
       {% if can('maintenance.manage') %}<a class="button" href="{{ url_for('maintenance.task_new', item_id=item.id) }}">+ {{ _('Schedule') }}</a>{% endif %}
       {% if can('maintenance.log') %}<a class="button" href="{{ url_for('maintenance.log_new', item_id=item.id) }}">+ {{ _('Record work done') }}</a>{% endif %}
@@ -62,8 +62,8 @@
 </section>
 <section class="card">
   <div class="head">
-    <h2>📱 {{ _('Checks') }}</h2>
-    <div class="actions"><a class="button" href="{{ url_for('mobile.home', item=item.id) }}">✓ {{ _('Check now') }}</a></div>
+    <h2>{{ m.icon('phone') }} {{ _('Checks') }}</h2>
+    <div class="actions"><a class="button" href="{{ url_for('mobile.home', item=item.id) }}">{{ m.icon('check') }} {{ _('Check now') }}</a></div>
   </div>
   {% for c in checks %}
   <div class="listrow"><span class="date">{{ c.checked_at|local }}</span> <strong>{{ c.full_name or '—' }}</strong>{% if c.condition %} · {{ _(c.condition) }}{% endif %}{% if c.location %} · {{ c.location }}{% endif %}{% if c.note %} <span class="muted">— {{ c.note }}</span>{% endif %}</div>

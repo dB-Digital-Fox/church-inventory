@@ -1,4 +1,9 @@
-body { font-family: system-ui, sans-serif; font-size: 10pt; margin: 1.5rem; color: #111; }
+body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 10pt; margin: 1.5rem; color: #17171c; background: #fff; }
+:root { color-scheme: light; }
+a { color: #5b2bcc; }
+p.noprint { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .6rem .8rem; background: #f4f2fb; border-radius: 10px; font-size: 11pt; }
+button { font: inherit; font-weight: 600; padding: .4rem .9rem; border-radius: 8px; border: 1px solid #6d3ce0; background: #6d3ce0; color: #fff; cursor: pointer; }
+@media screen and (max-width: 700px) { body { margin: 1rem; } table { display: block; overflow-x: auto; } }
 h1 { font-size: 16pt; }
 table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; }
 th, td { border: 1px solid #d1d5db; padding: 3px 5px; text-align: left; vertical-align: top; }

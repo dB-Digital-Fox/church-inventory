@@ -3,7 +3,7 @@
 {% block title %}{{ _('Import inventory') }}{% endblock %}
 {% block content %}
 <div class="head">
-  <h1>⤒ {{ _('Import inventory') }}</h1>
+  <h1>{{ m.icon('upload') }} {{ _('Import inventory') }}</h1>
   <div class="actions">
     <a class="button" href="{{ url_for('imports.template_xlsx') }}">{{ _('Excel template') }}</a>
     <a class="button" href="{{ url_for('imports.template_csv') }}">{{ _('CSV template') }}</a>

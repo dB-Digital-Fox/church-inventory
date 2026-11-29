@@ -8,8 +8,8 @@
   <div class="actions">
     {% if can('item.edit') %}<a class="button primary" href="{{ url_for('items.new', kind=kind) }}">+ {{ _('Add space') if spaces else _('Add item') }}</a>{% endif %}
     {% if spaces and can('reservation.create') %}<a class="button" href="{{ url_for('reservations.new') }}">{{ _('Book a room') }}</a>{% endif %}
-    <a class="button" href="{{ url_for('mobile.home') }}">📱 {{ _('Quick check') }}</a>
-    {% if can('items.import') and not spaces %}<a class="button" href="{{ url_for('imports.upload') }}">⤒ {{ _('Import') }}</a>{% endif %}
+    <a class="button" href="{{ url_for('mobile.home') }}">{{ m.icon('phone') }} {{ _('Quick check') }}</a>
+    {% if can('items.import') and not spaces %}<a class="button" href="{{ url_for('imports.upload') }}">{{ m.icon('upload') }} {{ _('Import') }}</a>{% endif %}
     <a class="button" href="{{ url_for('items.export_csv', **args) }}">CSV</a>
     {% if can('reports.view') %}<a class="button" href="{{ url_for('reports.inventory_xlsx', **args) }}">Excel</a>{% endif %}
   </div>
@@ -35,7 +35,7 @@
     <tr class="{{ 'archived' if r.archived }}">
       <td><input type="checkbox" name="id" value="{{ r.id }}"></td>
       <td class="thumbcell">{% if thumbs.get(r.id) %}<img src="{{ url_for('main.upload', name='thumbs/' ~ thumbs[r.id]) }}" alt="" loading="lazy">{% endif %}</td>
-      <td><a href="{{ url_for('items.detail', item_id=r.id) }}">{{ r.name }}</a>{% if r.archived %} <span class="status s-cancelled">{{ _('archived') }}</span>{% endif %}{% if r.acquisition == 'donation' %} <span class="status s-gift" title="{{ _('Donated by') }} {{ r.donor }}">🎁 {{ _('donation') }}</span>{% endif %}<br><small class="muted">#{{ r.id }}{% if r.serial_number %} · {{ r.serial_number }}{% endif %}</small></td>
+      <td><a href="{{ url_for('items.detail', item_id=r.id) }}">{{ r.name }}</a>{% if r.archived %} <span class="status s-cancelled">{{ _('archived') }}</span>{% endif %}{% if r.acquisition == 'donation' %} <span class="status s-gift" title="{{ _('Donated by') }} {{ r.donor }}">{{ m.icon('gift') }} {{ _('donation') }}</span>{% endif %}<br><small class="muted">#{{ r.id }}{% if r.serial_number %} · {{ r.serial_number }}{% endif %}</small></td>
       {% if not spaces %}<td>{{ r.category }}</td>{% endif %}<td>{{ r.location }}</td>{% if not spaces %}<td>{{ r.quantity }}</td>{% endif %}
       <td><span class="cond c-{{ r.condition }}">{{ _(r.condition) }}</span></td>
     </tr>
@@ -44,6 +44,6 @@
   {% endfor %}
   </tbody>
 </table></div>
-{% if rows %}<p><button>🏷 {{ _('Print QR labels for selected') }}</button></p>{% endif %}
+{% if rows %}<p><button>{{ m.icon('tag') }} {{ _('Print QR labels for selected') }}</button></p>{% endif %}
 </form>
 {% endblock %}

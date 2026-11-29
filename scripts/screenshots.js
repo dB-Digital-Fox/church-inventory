@@ -89,10 +89,12 @@ const [base = 'http://127.0.0.1:8123', out = 'docs/screenshots'] = process.argv.
   // Slovak + mobile
   const sk = await ctx.newPage();
   await sk.goto(base + '/items/');
-  await sk.locator('footer button.linkbutton').click();
+  await sk.locator('.sidebar .langbutton').click();
   await sk.waitForLoadState('networkidle');
   await sk.screenshot({ path: `${out}/inventory-sk.png` });
   console.log('saved inventory-sk');
+  await sk.locator('.sidebar .langbutton').click();
+  await sk.waitForLoadState('networkidle');
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark' });
   await mobile.addCookies(await ctx.cookies());
   const m = await mobile.newPage();
@@ -104,16 +106,26 @@ const [base = 'http://127.0.0.1:8123', out = 'docs/screenshots'] = process.argv.
   await ml.waitForSelector('#checkform:not([hidden])');
   await ml.fill('#checkform textarea[name=note]', 'Two chairs wobbly, set aside');
   await ml.evaluate(() => window.scrollTo(0, 0));
-  await ml.screenshot({ path: `${out}/mobile-quick-check.png`, fullPage: true });
+  await ml.screenshot({ path: `${out}/mobile-quick-check.png` });
   console.log('saved mobile-quick-check');
+  const mm = await mobile.newPage();
+  await mm.goto(base + '/', { waitUntil: 'networkidle' });
+  await mm.locator('.tabbar label').click();
+  await mm.waitForTimeout(400);
+  await mm.screenshot({ path: `${out}/mobile-menu.png` });
+  console.log('saved mobile-menu');
+  const darkDesk = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1, colorScheme: 'dark' });
+  await darkDesk.addCookies(await ctx.cookies());
+  const dd = await darkDesk.newPage();
+  await dd.goto(base + '/', { waitUntil: 'networkidle' });
+  await dd.screenshot({ path: `${out}/dashboard-dark.png` });
+  console.log('saved dashboard-dark');
   // public gallery, as a visitor without an account sees it
   const anon = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1, colorScheme: 'light' });
   const a = await anon.newPage();
   await a.goto(base + '/gallery/', { waitUntil: 'networkidle' });
   await a.screenshot({ path: `${out}/gallery-public.png` });
   console.log('saved gallery-public');
-  // switch language back
-  await sk.locator('footer button.linkbutton').click();
 
   await browser.close();
   if (errors.length) { console.error('Browser errors:', errors); process.exit(1); }

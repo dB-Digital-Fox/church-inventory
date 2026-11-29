@@ -38,7 +38,7 @@
 
   {% if clash %}
   <div class="flash {{ 'error' if clash.clash else 'info' }}">
-    {% if clash.clash %}⚠ {{ _('Clash: only {a} of {t} pieces are free at that time.', a=clash.available, t=clash.total) }}{% endif %}
+    {% if clash.clash %}{{ m.icon('alert') }} {{ _('Clash: only {a} of {t} pieces are free at that time.', a=clash.available, t=clash.total) }}{% endif %}
     {% if clash.overlaps %}
     <p>{{ _('Other bookings at the same time:') }}</p>
     <ul>{% for o in clash.overlaps %}<li><a href="{{ url_for('reservations.detail', rid=o.id) }}" target="_blank">{{ o.full_name }} · ×{{ o.quantity }} · {{ o.start_at|local }} – {{ o.end_at|local }} · {{ _(o.status) }}</a></li>{% endfor %}</ul>

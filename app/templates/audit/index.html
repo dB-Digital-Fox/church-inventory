@@ -5,9 +5,9 @@
 <div class="head">
   <h1>{{ _('Audit log') }}</h1>
   <div class="actions">
-    <form method="post" action="{{ url_for('audit.verify') }}" class="inline">{{ m.csrf() }}<button class="primary">🔒 {{ _('Verify integrity') }}</button></form>
+    <form method="post" action="{{ url_for('audit.verify') }}" class="inline">{{ m.csrf() }}<button class="primary">{{ m.icon('lock') }} {{ _('Verify integrity') }}</button></form>
     <a class="button" href="{{ url_for('audit.export_csv', **args) }}">CSV</a>
-    <a class="button" href="{{ url_for('audit.report', **args) }}" target="_blank">🖨 {{ _('Printable report') }}</a>
+    <a class="button" href="{{ url_for('audit.report', **args) }}" target="_blank">{{ m.icon('printer') }} {{ _('Printable report') }}</a>
   </div>
 </div>
 <p class="muted">{{ _('Every change is recorded here and cannot be edited or deleted. Each entry is linked to the previous one with a SHA-256 fingerprint, so any later change to the history is detected by “Verify integrity”.') }}</p>

@@ -2,7 +2,7 @@
 {% import 'macros.html' as m with context %}
 {% block title %}{{ _('Import preview') }}{% endblock %}
 {% block content %}
-<div class="head"><h1>⤒ {{ _('Import preview') }}: {{ data.filename }}</h1></div>
+<div class="head"><h1>{{ m.icon('upload') }} {{ _('Import preview') }}: {{ data.filename }}</h1></div>
 <section class="card">
   <div class="stats">
     <div class="stat"><b>{{ counts['create'] }}</b><span>{{ _('new items') }}</span></div>
@@ -37,8 +37,8 @@
       <td>{% if f == 'name' and r.action == 'update' and v is none %}<span class="muted">{{ r.item_name }}</span>{% elif f == 'unit_value' and v is not none %}{{ v|money }}{% elif f == 'purchase_date' %}{{ v|local if v else '' }}{% elif f == 'condition' and v %}{{ _(v) }}{% else %}{{ v if v is not none }}{% endif %}</td>
       {% endfor %}
       <td class="small">
-        {% for e in r.errors %}<div class="s-rejected">✕ {{ e }}</div>{% endfor %}
-        {% for w in r.warnings %}<div class="s-pending">⚠ {{ w }}</div>{% endfor %}
+        {% for e in r.errors %}<div class="s-rejected">{{ m.icon('x') }} {{ e }}</div>{% endfor %}
+        {% for w in r.warnings %}<div class="s-pending">{{ m.icon('alert') }} {{ w }}</div>{% endfor %}
         {% if r.action == 'skip' and not r.errors %}<span class="muted">{{ _('nothing to change') }}</span>{% endif %}
       </td>
     </tr>

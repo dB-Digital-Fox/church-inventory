@@ -3,7 +3,7 @@
 {% block title %}{{ _('Log in') }}{% endblock %}
 {% block content %}
 <div class="card narrow">
-  <h1>✝ {{ org_name }}</h1>
+  <h1><span class="logo">{{ m.icon('cross') }}</span>{{ org_name }}</h1>
   <form method="post">
     {{ m.csrf() }}
     <label>{{ _('Username') }}<input name="username" autocomplete="username" required autofocus></label>

@@ -3,7 +3,7 @@
 {% block title %}{{ _('Book equipment') }}{% endblock %}
 {% block content %}
 <div class="head">
-  <h1>🎚 {{ _('Book equipment') }}: {{ req.event_title }}</h1>
+  <h1>{{ m.icon('sliders') }} {{ _('Book equipment') }}: {{ req.event_title }}</h1>
   <div class="actions"><a class="button" href="{{ url_for('events.detail', event_id=req.event_id) }}#sound">← {{ _('Back to the event') }}</a></div>
 </div>
 <section class="card">
@@ -24,7 +24,7 @@
   <form method="post" action="{{ url_for('sound.done', rid=req.id) }}" class="inlineform">
     {{ m.csrf() }}
     <input name="note" maxlength="300" placeholder="{{ _('Note for the band leader (optional)') }}">
-    <button class="primary">✓ {{ _('Booking complete, tell the band leader') }}</button>
+    <button class="primary">{{ m.icon('check') }} {{ _('Booking complete, tell the band leader') }}</button>
   </form>
   {% if req.booking_done %}<p class="muted small">{{ _('The band leader was already told. Send it again after changes.') }}</p>{% endif %}
   {% endif %}

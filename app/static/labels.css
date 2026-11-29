@@ -1,5 +1,9 @@
-body { font-family: system-ui, sans-serif; margin: 0; }
-.bar { display: flex; gap: 1rem; align-items: center; padding: .75rem 1rem; background: #f3f4f6; flex-wrap: wrap; }
+body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; color: #17171c; background: #fff; }
+:root { color-scheme: light; }
+button { font: inherit; font-weight: 600; padding: .35rem .85rem; border-radius: 8px; border: 1px solid #d4d4de; background: #fff; cursor: pointer; }
+button.print { background: #6d3ce0; border-color: #6d3ce0; color: #fff; }
+a { color: #5b2bcc; }
+.bar { display: flex; gap: 1rem; align-items: center; padding: .75rem 1rem; background: #f4f2fb; flex-wrap: wrap; border-bottom: 1px solid #e5e5ec; }
 .bar form { display: flex; gap: .5rem; align-items: center; }
 .bar input[type=number] { width: 4rem; }
 .sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; padding: 8mm; }

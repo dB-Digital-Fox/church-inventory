@@ -34,7 +34,7 @@
 </section>
 </div>
 <section class="card">
-  <h2>📅 {{ _('Calendar') }}</h2>
+  <h2>{{ m.icon('calendar') }} {{ _('Calendar') }}</h2>
   <p>{{ _('Subscribe to this private link in Google Calendar, Outlook or your phone. It shows events and item reservations, and updates automatically.') }}</p>
   <label>{{ _('Everything') }}<input class="copy" readonly value="{{ feed }}"></label>
   <label>{{ _('Only my events and reservations') }}<input class="copy" readonly value="{{ feed }}?scope=mine"></label>

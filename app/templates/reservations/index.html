@@ -17,6 +17,6 @@
   <button>{{ _('Filter') }}</button>
 </form>
 {% set clashes = rows|selectattr('clash')|list %}
-{% if clashes %}<div class="flash error">⚠ {{ _('{n} reservations clash with other bookings (more pieces booked at the same time than exist).', n=clashes|length) }}</div>{% endif %}
+{% if clashes %}<div class="flash error">{{ m.icon('alert') }} {{ _('{n} reservations clash with other bookings (more pieces booked at the same time than exist).', n=clashes|length) }}</div>{% endif %}
 {{ m.reservation_table(rows) }}
 {% endblock %}
