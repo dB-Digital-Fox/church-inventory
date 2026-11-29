@@ -853,4 +853,8 @@ SK = {
     'Menu': 'Menu',
     'More': 'Viac',
     'Close': 'Zavrieť',
+    # security fixes
+    "Enter a valid email address (one address only).": "Zadajte platnú e-mailovú adresu (iba jednu).",
+    "The file is larger than 10 MB. Split it into smaller files.": "Súbor je väčší ako 10 MB. Rozdeľte ho na menšie súbory.",
+    "Equipment for this event can be booked from {start} to {end}. For other times use a normal reservation.": "Techniku pre túto udalosť je možné rezervovať od {start} do {end}. Pre iné časy použite bežnú rezerváciu.",
 }

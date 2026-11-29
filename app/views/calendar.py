@@ -12,7 +12,7 @@ bp = Blueprint("calendar", __name__, url_prefix="/calendar")
 
 def esc(text):
     return (str(text or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
-            .replace("\r\n", "\\n").replace("\n", "\\n"))
+            .replace("\r\n", "\\n").replace("\r", "\\n").replace("\n", "\\n"))
 
 
 def fold(line):

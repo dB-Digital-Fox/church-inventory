@@ -111,7 +111,7 @@ def parse_form(db, form, existing=None):
         "SELECT * FROM items WHERE id = ? AND archived = 0", (data["item_id"],)).fetchone()
     if not item:
         errors.append(_("Choose an item."))
-    elif not item["reservable"] and not existing:
+    elif not item["reservable"] and not (existing and existing["item_id"] == item["id"]):
         errors.append(_("This item cannot be reserved."))
     if not data["quantity"]:
         errors.append(_("Quantity must be at least 1."))
@@ -175,10 +175,8 @@ def new():
                 flash(e, "error")
             return render_template("reservations/form.html", form=request.form, items=items,
                                    events=events, users=users, clash=clash, existing=None)
-        from .sound import is_event_technician
         status = "approved" if can("reservation.manage") or (
-            not (clash and clash["clash"]) and data["user_id"] == g.user["id"]
-            and is_event_technician(db, data["event_id"], g.user["id"])) else "pending"
+            not (clash and clash["clash"]) and technician_shortcut(db, data)) else "pending"
         now = audit.utcnow()
         with transaction(db):
             cur = db.execute(
@@ -214,6 +212,15 @@ def new():
             "quantity": "1"}
     return render_template("reservations/form.html", form=form, items=items, events=events,
                            users=users, clash=None, existing=None)
+
+
+def technician_shortcut(db, data):
+    """A sound technician's own booking for the event they accepted, around that event's date,
+    is approved without a manager."""
+    from .sound import is_event_technician, within_event_window
+    return (data["user_id"] == g.user["id"]
+            and is_event_technician(db, data["event_id"], g.user["id"])
+            and within_event_window(db, data["event_id"], data["start_at"], data["end_at"]))
 
 
 def can_edit(row):
@@ -263,8 +270,11 @@ def edit(rid):
                                    events=events, users=users, clash=clash, existing=row)
         before = dict({k: row[k] for k in FIELDS}, status=row["status"])
         status = row["status"]
-        if status == "approved" and not can("reservation.manage") and clash and clash["clash"]:
-            status = "pending"  # a clash someone else created needs a manager's approval again
+        if status == "approved" and not can("reservation.manage") and (
+                (clash and clash["clash"]) or not technician_shortcut(db, data)):
+            # A clash, or a change that takes the booking outside the technician's own event
+            # (another event, other dates), needs a manager's approval again.
+            status = "pending"
         with transaction(db):
             db.execute("UPDATE reservations SET item_id=:item_id, user_id=:user_id, event_id=:event_id,"
                        " quantity=:quantity, start_at=:start_at, end_at=:end_at, purpose=:purpose,"

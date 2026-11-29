@@ -1,5 +1,4 @@
 """Reports for the parish council, the diocese and insurance."""
-import csv
 import io
 from datetime import date
 
@@ -11,7 +10,7 @@ from .. import xlsx
 from ..auth import require
 from ..db import get_db, transaction
 from ..i18n import _, type_name
-from ..utils import fmt_dt, now_local, parse_date, to_int
+from ..utils import SafeCsvWriter, fmt_dt, now_local, parse_date, to_int
 
 bp = Blueprint("reports", __name__, url_prefix="/reports")
 
@@ -65,7 +64,7 @@ def assets():
     fmt = request.args.get("format")
     if fmt == "csv":
         out = io.StringIO()
-        w = csv.writer(out)
+        w = SafeCsvWriter(out)
         w.writerow(["id", "name", "kind", "category", "location", "acquisition", "donor", "acquired",
                     "quantity", "unit_value_eur", "total_value_eur", "useful_life_years",
                     f"depreciation_{year}_eur", f"book_value_{year}-12-31_eur"])

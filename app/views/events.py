@@ -1,4 +1,3 @@
-import csv
 import io
 
 from flask import Blueprint, Response, abort, flash, g, redirect, render_template, request, url_for
@@ -7,7 +6,7 @@ from .. import audit
 from ..auth import can, login_required, require
 from ..db import get_db, transaction
 from ..i18n import _, type_name
-from ..utils import parse_date, parse_time, photos_for, store_photos, to_int
+from ..utils import SafeCsvWriter, parse_date, parse_time, photos_for, store_photos, to_int
 from .reservations import BASE_SQL as RES_SQL, annotate_clashes
 
 bp = Blueprint("events", __name__, url_prefix="/events")
@@ -130,7 +129,7 @@ def index():
 def export_csv():
     db = get_db()
     out = io.StringIO()
-    w = csv.writer(out)
+    w = SafeCsvWriter(out)
     w.writerow(["id", "date", "start", "end", "type", "title", "location", "participants",
                 "other_participants", "description", "created_by", "created_at", "updated_at"])
     for r in query_events(db, request.args):
