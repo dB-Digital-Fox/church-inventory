@@ -848,11 +848,6 @@ SK = {
     'Upload a .csv, .xlsx or .txt file.': 'Nahrajte súbor .csv, .xlsx alebo .txt.',
     'No header row was found. The first row should name the columns, e.g. name; quantity; category.': 'Nenašiel sa riadok s hlavičkou. Prvý riadok má pomenovať stĺpce, napr. nazov; mnozstvo; kategoria.',
     'The file has more than 5000 rows. Split it into smaller files.': 'Súbor má viac ako 5000 riadkov. Rozdeľte ho na menšie súbory.',
-    # v0.6: new design
-    'Light / dark mode': 'Svetlý / tmavý režim',
-    'Menu': 'Menu',
-    'More': 'Viac',
-    'Close': 'Zavrieť',
     # security fixes
     "Enter a valid email address (one address only).": "Zadajte platnú e-mailovú adresu (iba jednu).",
     "The file is larger than 10 MB. Split it into smaller files.": "Súbor je väčší ako 10 MB. Rozdeľte ho na menšie súbory.",
